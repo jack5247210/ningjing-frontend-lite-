@@ -1,109 +1,140 @@
-import { Component, OnDestroy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ConsultService, ProductRes } from '../consult.service';
+import { ImageUrlPipe } from '../pipes/image-url.pipe';
 
-interface Tip {
-  question: string;
-  answer: string;
+interface AromaGuide {
+  id: string;
+  label: string;
+  subtitle: string;
+  keyword: string;
+  dailyRituals: string[];
+  aromaSuggestions: string;
+  recommendedExperience: string;
 }
 
 @Component({
   selector: 'app-consult',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [CommonModule, RouterLink, ImageUrlPipe],
   templateUrl: './consult.component.html',
   styleUrls: ['./consult.component.scss']
 })
-export class ConsultComponent implements OnDestroy {
-  tips: Tip[] = [
-    // 此處放你剛剛改好的繁體中文 tips 陣列
+export class ConsultComponent {
+  guides: AromaGuide[] = [
     {
-      question: '💆‍♀️ 肩頸僵硬',
-      answer: '根據你的描述，這很可能是長期維持同一姿勢導致的斜方肌與提肩胛肌緊繃。\n\n✨ **我的建議是**：\n1. 每小時做一次「肩胛骨後收下沉」動作，每次維持 10 秒。\n2. 熱敷後頸與肩膀交接處 15 分鐘。\n3. 按壓風池穴（後腦髮際凹陷處）與肩井穴。\n\n💡 如果每週仍有反覆不適，推薦搭配「深層筋膜放鬆」或「熱石能量療程」，能更高效地解開肌肉沾黏。'
+      id: 'shoulder',
+      label: '肩頸緊繃・長時間伏案',
+      subtitle: '想卸下累積已久的上半身壓力',
+      keyword: '深層',
+      dailyRituals: [
+        '每小時停下來做 3 次緩慢的肩頸畫圓與擴胸伸展，配合深吐氣讓肩膀自然下沉。',
+        '沐浴後以溫熱毛巾輕敷後頸 5 至 10 分鐘，感受溫熱帶來的鬆弛感。',
+        '調整螢幕高度與眼平齊，減少無意識聳肩與前傾。'
+      ],
+      aromaSuggestions: '迷迭香、真正薰衣草或雪松的草本木質氣息，能在下班後為空間營造安定與沉靜的轉換儀式。',
+      recommendedExperience: '德式韻律與瑞典式深層舒壓課程，以不疾不徐的長推揉按釋放累積的緊繃感。'
     },
     {
-      question: '💻 數位疲勞 (眼乾/頭痛)',
-      answer: '這是典型的「電腦視覺症候群」表現。\n\n🧘 **當下你可以這樣做**：\n• 立即閉眼 1 分鐘，或遠眺 6 米外物體 20 秒。\n• 用溫毛巾敷在眼皮上，促進瞼板腺分泌。\n\n🌿 芳香療法上，我會推薦 **羅馬洋甘菊** 或 **真正薰衣草** 純露濕敷眼部，並配合 **頭部印度滴油 Shirodhara** 療程，能深度釋放頭皮與腦部壓力。'
+      id: 'screen',
+      label: '用眼過度・思緒疲憊',
+      subtitle: '長時間面對螢幕、想讓腦袋暫時關機',
+      keyword: '放鬆',
+      dailyRituals: [
+        '每 30 分鐘閉眼休息 1 分鐘，或將視線望向窗外遠方綠意，讓眼神柔和下來。',
+        '以微溫濕毛巾輕覆眼周與額頭，搭配緩慢腹式呼吸 5 次。',
+        '工作結束後暫時放下手機，聽一段柔和的頌缽或自然白噪音。'
+      ],
+      aromaSuggestions: '羅馬洋甘菊與苦橙葉的清甜花葉香氣，溫柔柔和，適合在傍晚擴香陪你慢慢收心。',
+      recommendedExperience: '頭部舒緩按摩搭配柔和香氛嗅吸，讓緊繃的思緒回歸清明寧靜。'
     },
     {
-      question: '🚶‍♂️ 久坐腰痠',
-      answer: '久坐會讓髂腰肌縮短、臀肌失憶，導致下背代償性痠痛。\n\n🔄 **改善動作推薦**：\n• 睡前做「貓牛式」6-8 次，活動整個脊柱。\n• 坐在椅子上時，單側翹腳（腳踝放對側膝蓋），身體前傾拉伸臀部。\n\n🌱 若想根本性緩解，建議試試「瑞典式肌肉按摩」或「經絡疏通療程」，針對豎脊肌與腰方肌進行深度放鬆。'
+      id: 'sitting',
+      label: '久坐乏力・腰背沉重',
+      subtitle: '辦公室久坐一整天、渴望伸展舒展',
+      keyword: '舒壓',
+      dailyRituals: [
+        '睡前在瑜珈墊上溫和進行 6 至 8 次貓牛式伸展，感受背部與骨盆的延展。',
+        '坐姿時偶爾起身走動倒杯溫水，並溫柔伸展髖部與大腿後側。',
+        '維持雙腳平踏地面、避免長時間翹腳，減少單側身體負擔。'
+      ],
+      aromaSuggestions: '馬鬱蘭、甜橙與岩蘭草交織的溫暖大地調，能為疲倦的夜晚帶來踏實包覆感。',
+      recommendedExperience: '全身精油芳療按摩，依當日狀態客製調油，溫柔展開背脊與下半身線條。'
     },
     {
-      question: '😴 睡眠品質不佳',
-      answer: '大腦無法順利關機，常與褪黑激素分泌不足或交感神經亢奮有關。\n\n🌙 **今晚可以嘗試**：\n1. 睡前 90 分鐘洗熱水澡，讓體溫先升後降誘發睡意。\n2. 在擴香儀中滴入 2 滴 **岩蘭草** + 2 滴 **甜橙**，營造大地般的安穩感。\n3. 避免藍光刺激，改聽低頻白噪音或頌缽音頻。\n\n🔊 如果長期淺眠易醒，我非常推薦你體驗「西藏頌缽音療」，透過聲波共振引導腦波進入深層修復的 Theta 波狀態。'
+      id: 'sleep',
+      label: '睡前難靜心・淺眠步調',
+      subtitle: '渴望建立溫柔的夜間休眠儀式',
+      keyword: '頌缽',
+      dailyRituals: [
+        '睡前 1 小時調暗室內燈光、泡個溫熱澡，讓身體自然進入休息節奏。',
+        '練習「吸氣 4 秒、吐氣 6 秒」的慢呼吸，把注意力從待辦清單帶回呼吸起伏。',
+        '在床邊擴香 15 分鐘，以固定香氣成為專屬的晚安訊號。'
+      ],
+      aromaSuggestions: '真正薰衣草、岩蘭草與佛手柑的柔靜香調，營造如森林夜色般安穩的睡前氛圍。',
+      recommendedExperience: '芳香靜心搭配頌缽銅鑼聲波共振，在空靈餘韻中讓身心徹底放鬆。'
     },
     {
-      question: '🧠 焦慮/大腦超載',
-      answer: '我能感受到你處於一種思緒停不下來的狀態，這往往是前額葉過度活躍的表現。\n\n🌬️ **請先跟我做一個呼吸練習**：用鼻子吸氣 4 秒，憋氣 7 秒，嘴巴吐氣 8 秒，重複 3 次。\n\n🌸 日常可以使用 **佛手柑** 或 **苦橙葉** 精油擴香，它們能溫和地提升血清素與 GABA 濃度。若希望獲得更深層的釋放，「銅鑼浴」或「脈輪平衡按摩」能有效重置紊亂的能量場。'
+      id: 'mood',
+      label: '情緒緊繃・需要喘息空間',
+      subtitle: '生活節奏太快，想給自己一段留白',
+      keyword: '靜心',
+      dailyRituals: [
+        '每天保留 10 分鐘不滑手機的獨處時刻，泡一杯溫熱花草茶慢慢品飲。',
+        '手掌滴 1 滴稀釋後的複方按摩油搓熱，置於鼻前深吸三口氣，覺察當下感受。',
+        '透過書寫三件今天的小感謝，溫柔安放思緒。'
+      ],
+      aromaSuggestions: '佛手柑、甜橙或乳香的明亮木質柑橘調，為心情打開一扇透氣的窗。',
+      recommendedExperience: '現場直覺選香／盲抽調油結合身心靜心芳療，讓香氣陪你與內在溫柔對話。'
     },
     {
-      question: '🦶 下肢沉重/水腫',
-      answer: '這種情況通常是因為淋巴回流變慢或靜脈循環不良。\n\n💧 **緩解技巧**：\n• 睡前抬腿高於心臟 15-20 分鐘，期間做腳踝幫浦運動（勾腳/踮腳）。\n• 飲食減少鈉含量，增加紅豆水或玉米鬚茶。\n\n🦵 專業上，我會為你安排「淋巴引流手法」，透過輕柔畫圓的節奏將滯留的組織液推向淋巴結，做完後雙腿會感覺非常輕盈。'
+      id: 'legs',
+      label: '久站行走・雙腿倦怠',
+      subtitle: '下班後雙腿特別沉重，想找回輕盈感',
+      keyword: '芳療',
+      dailyRituals: [
+        '晚上洗完澡後將雙腿靠牆抬高 10 至 15 分鐘，同時輕輕轉動腳踝。',
+        '搭配稀釋後的植物身體油，由腳踝往小腿方向輕柔向上推撫。',
+        '日常多喝溫開水並留意飲食清淡，讓身體維持清爽輕盈。'
+      ],
+      aromaSuggestions: '絲柏、葡萄柚與杜松漿果的清冽森林氣息，帶來清爽振奮的嗅覺體驗。',
+      recommendedExperience: '溫柔循流手技搭配客製植物油保養，呵護疲憊雙腿、重拾輕盈步調。'
     },
     {
-      question: '🖱️ 滑鼠手/手腕僵硬',
-      answer: '這是腕隧道症候群的前兆，正中神經受到壓迫了。\n\n✋ **緊急舒緩這樣做**：手臂伸直、手掌朝上，用另一手將手指輕輕往下扳，你會感覺到前臂內側明顯的拉伸感，停留 30 秒。\n\n🌿 複方精油上，我會使用 **冬青** + **薄荷** + **永久花** 稀釋後塗抹手腕與前臂，具有極佳的消炎止痛與促進循環效果。局部經絡推拿也是很有幫助的。'
-    },
-    {
-      question: '🥗 消化不良/脹氣',
-      answer: '腸胃是情緒的一面鏡子，壓力大會直接抑制副交感神經對腸胃的調控。\n\n🔄 **飯後可以順時針按摩腹部**（以肚臍為中心），力道輕柔。同時嘗試喝一杯溫熱的 **薄荷茶** 或 **薑茶**。\n\n👐 想更進一步調理，推薦「腹部暖宮/整腹療程」，搭配 **甜茴香** 或 **豆蔻** 精油，能溫和促進腸道蠕動、排出多餘氣體。'
-    },
-    {
-      question: '❄️ 手腳冰冷/循環差',
-      answer: '這是末梢微血管收縮、基礎代謝偏低的訊號。\n\n🔥 **升溫小秘訣**：\n• 每天早晨喝一杯 **老薑黑糖水**。\n• 用 40 度熱水泡腳至小腿肚，加入 **艾草** 或 **薑片** 效果更好。\n\n🌡️ 在芳療中，**黑胡椒** 和 **薑** 精油都是著名的「熱性油」，能瞬間帶來溫暖感。搭配「遠紅外線岩盤浴」或「熱力循環按摩」，可以從核心提升體溫。'
+      id: 'warmth',
+      label: '怕冷手涼・渴望暖意包覆',
+      subtitle: '冷氣房或換季時特別容易感到寒涼',
+      keyword: '能量',
+      dailyRituals: [
+        '晚上以約 40°C 溫水泡腳 15 分鐘，泡後立刻擦乾並穿上保暖棉襪。',
+        '早晨喝一杯溫開水或溫熱薑茶，從日常細節照顧自己的暖度。',
+        '在冷氣房準備一條輕薄披肩，保護頸部與腹部不受涼。'
+      ],
+      aromaSuggestions: '甜橙、生薑或黑胡椒的暖辛木質香調（務必充分稀釋於基底油中），為空間增添如冬陽般的暖意。',
+      recommendedExperience: '溫潤手技搭配暖香植物油全身芳療，從嗅覺到觸覺都感受安心包覆。'
     }
   ];
 
-  selectedTip: Tip | null = null;
+  selectedGuide: AromaGuide | null = null;
+  recommendedProduct: ProductRes | null = null;
+  loadingRecommendation = false;
 
-  getIconForQuestion(question: string): string {
-  if (question.includes('肩頸')) return '💆‍♀️';
-  if (question.includes('數位') || question.includes('眼')) return '💻';
-  if (question.includes('腰')) return '🚶‍♂️';
-  if (question.includes('睡眠')) return '😴';
-  if (question.includes('焦慮') || question.includes('大腦')) return '🧠';
-  if (question.includes('下肢') || question.includes('水腫')) return '🦶';
-  if (question.includes('滑鼠') || question.includes('手腕')) return '🖱️';
-  if (question.includes('消化') || question.includes('脹氣')) return '🥗';
-  if (question.includes('手腳冰冷') || question.includes('循環')) return '❄️';
-  return '🌸';
-}
+  constructor(private consultService: ConsultService) {}
 
-  // 打字機相關屬性
-  displayedAnswer: string = '';
-  isTyping: boolean = false;
-  private typingInterval: any;
+  selectGuide(guide: AromaGuide): void {
+    this.selectedGuide = guide;
+    this.recommendedProduct = null;
+    this.loadingRecommendation = true;
 
-  selectTip(tip: Tip): void {
-    this.selectedTip = tip;
-    this.startTypingEffect(tip.answer);
-  }
-
-  startTypingEffect(fullText: string): void {
-    // 清除之前的計時器
-    if (this.typingInterval) {
-      clearInterval(this.typingInterval);
-    }
-
-    this.displayedAnswer = '';
-    this.isTyping = true;
-    let index = 0;
-
-    this.typingInterval = setInterval(() => {
-      if (index < fullText.length) {
-        this.displayedAnswer += fullText.charAt(index);
-        index++;
-      } else {
-        clearInterval(this.typingInterval);
-        this.isTyping = false;
+    this.consultService.recommend({ tags: guide.keyword }).subscribe({
+      next: (product) => {
+        this.recommendedProduct = product;
+        this.loadingRecommendation = false;
+      },
+      error: () => {
+        this.loadingRecommendation = false;
       }
-    }, 25); // 每 25 毫秒出現一個字，可自行調整速度
-  }
-
-  ngOnDestroy(): void {
-    if (this.typingInterval) {
-      clearInterval(this.typingInterval);
-    }
+    });
   }
 }

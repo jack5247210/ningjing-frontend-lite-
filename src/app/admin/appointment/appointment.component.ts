@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { DialogService } from '../../dialog.service';
 
 export interface Appointment {
   appointmentId: number;
@@ -10,6 +12,11 @@ export interface Appointment {
   appointmentTime: string;
   status: string;
   productName?: string;
+  contactPhone?: string;
+  isFirstVisit?: boolean;
+  pressurePreference?: string;
+  aromaPreference?: string;
+  healthNotes?: string;
 }
 
 @Component({
@@ -29,17 +36,17 @@ export class AppointmentComponent implements OnInit {
   sortDirection: 'asc' | 'desc' = 'desc';
 
   statusFilter = '';
-  selectedDate: string = '';   // 新增日期篩選
+  selectedDate = '';
 
-  private apiUrl = 'http://localhost:8080/api/appointments/admin';
+  private apiUrl = `${environment.apiBaseUrl}/api/appointments/admin`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private dialogService: DialogService) {}
 
   ngOnInit(): void {
     this.loadAppointments();
   }
 
-  loadAppointments() {
+  loadAppointments(): void {
     this.loading = true;
     this.http.get<Appointment[]>(`${this.apiUrl}/all`).subscribe({
       next: (data) => {
@@ -47,48 +54,38 @@ export class AppointmentComponent implements OnInit {
         this.applyFilterAndSort();
         this.loading = false;
       },
-      error: (err) => {
-        console.error('載入預約失敗', err);
-        this.error = '無法載入預約資料，請確認後端 API 已實作';
+      error: () => {
+        this.error = '無法載入預約資料，請確認權限與後端服務';
         this.loading = false;
       }
     });
   }
 
-  // 日期輸入框變更時觸發
-  onDateChange(value: string) {
+  onDateChange(value: string): void {
     if (!value) {
       this.selectedDate = '';
     } else {
-      // toggle：選相同日期就取消
-      if (this.selectedDate === value) {
-        this.selectedDate = '';
-      } else {
-        this.selectedDate = value;
-      }
+      this.selectedDate = this.selectedDate === value ? '' : value;
     }
     this.applyFilterAndSort();
   }
 
-  clearDateFilter() {
+  clearDateFilter(): void {
     this.selectedDate = '';
     this.applyFilterAndSort();
   }
 
-  applyFilterAndSort() {
-    let data = this.appointments;
+  applyFilterAndSort(): void {
+    let data = [...this.appointments];
 
-    // 狀態篩選
     if (this.statusFilter) {
       data = data.filter(a => a.status === this.statusFilter);
     }
 
-    // 日期篩選（根據 appointmentTime 的前10碼）
     if (this.selectedDate) {
       data = data.filter(a => a.appointmentTime?.startsWith(this.selectedDate));
     }
 
-    // 排序
     data.sort((a: any, b: any) => {
       const valA = a[this.sortColumn];
       const valB = b[this.sortColumn];
@@ -96,19 +93,18 @@ export class AppointmentComponent implements OnInit {
         return this.sortDirection === 'asc'
           ? valA.localeCompare(valB)
           : valB.localeCompare(valA);
-      } else {
-        return this.sortDirection === 'asc' ? valA - valB : valB - valA;
       }
+      return this.sortDirection === 'asc' ? valA - valB : valB - valA;
     });
 
     this.filteredAppointments = data;
   }
 
-  onStatusChange() {
+  onStatusChange(): void {
     this.applyFilterAndSort();
   }
 
-  sort(column: string) {
+  sort(column: string): void {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
@@ -118,31 +114,29 @@ export class AppointmentComponent implements OnInit {
     this.applyFilterAndSort();
   }
 
-  confirmAppointment(appointmentId: number) {
-    if (!confirm('確定要確認此預約嗎？')) return;
-    this.http.put(`${this.apiUrl}/${appointmentId}/confirm`, {}).subscribe({
-      next: () => {
-        alert('預約已確認');
-        this.loadAppointments();
-      },
-      error: (err) => {
-        console.error('確認預約失敗', err);
-        alert('操作失敗');
-      }
+  confirmAppointment(appointmentId: number): void {
+    this.dialogService.confirm('確定要確認此預約嗎？系統將自動通知已綁定 LINE 的貴賓。').subscribe(ok => {
+      if (!ok) return;
+      this.http.put(`${this.apiUrl}/${appointmentId}/confirm`, {}).subscribe({
+        next: () => {
+          this.dialogService.alert('預約已確認');
+          this.loadAppointments();
+        },
+        error: () => this.dialogService.alert('操作失敗，請稍後再試')
+      });
     });
   }
 
-  rejectAppointment(appointmentId: number) {
-    if (!confirm('確定要拒絕此預約嗎？')) return;
-    this.http.put(`${this.apiUrl}/${appointmentId}/reject`, {}).subscribe({
-      next: () => {
-        alert('預約已拒絕');
-        this.loadAppointments();
-      },
-      error: (err) => {
-        console.error('拒絕預約失敗', err);
-        alert('操作失敗');
-      }
+  rejectAppointment(appointmentId: number): void {
+    this.dialogService.confirm('確定要婉拒此預約嗎？').subscribe(ok => {
+      if (!ok) return;
+      this.http.put(`${this.apiUrl}/${appointmentId}/reject`, {}).subscribe({
+        next: () => {
+          this.dialogService.alert('已取消該筆預約申請');
+          this.loadAppointments();
+        },
+        error: () => this.dialogService.alert('操作失敗，請稍後再試')
+      });
     });
   }
 

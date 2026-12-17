@@ -3,42 +3,42 @@
    Brand: Healing · Natural · Elegant · Warm
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+/* Fonts are loaded via <link> in index.html for faster preconnect and deterministic builds */
 
 /* ── CSS Variables ───────────────────────────────────────── */
 :root {
-  --color-primary: #5D3A2E;
-  --color-secondary: #B48C6C;
-  --color-sage: #8A9A5B;
-  --color-gold: #D4AF37;
-  --color-base: #FEF8F0;
-  --color-base-deep: #F9F0E3;
+  --color-primary: #5A4338;
+  --color-secondary: #A68468;
+  --color-sage: #7D8E68;
+  --color-gold: #B89B72;
+  --color-base: #FAF6F0;
+  --color-base-deep: #F2ECE2;
   --color-white: #FFFFFF;
-  --color-text: #3E2A1E;
-  --color-text-light: #9C8576;
-  --color-text-muted: #C4B0A4;
-  --color-border: rgba(180, 140, 108, 0.18);
-  --color-border-strong: rgba(180, 140, 108, 0.35);
+  --color-text: #44352C;
+  --color-text-light: #7A6A60;
+  --color-text-muted: #A9988D;
+  --color-border: rgba(166, 132, 104, 0.18);
+  --color-border-strong: rgba(166, 132, 104, 0.34);
 
   /* Surface tints */
-  --color-surface: rgba(254, 248, 240, 0.9);
-  --color-surface-card: rgba(255, 255, 255, 0.96);
-  --color-sage-tint: rgba(138, 154, 91, 0.08);
-  --color-gold-tint: rgba(212, 175, 55, 0.10);
-  --color-primary-tint: rgba(93, 58, 46, 0.06);
+  --color-surface: rgba(250, 246, 240, 0.92);
+  --color-surface-card: rgba(255, 255, 255, 0.88);
+  --color-sage-tint: rgba(125, 142, 104, 0.09);
+  --color-gold-tint: rgba(184, 155, 114, 0.10);
+  --color-primary-tint: rgba(90, 67, 56, 0.055);
 
-  /* Shadows */
-  --shadow-xs: 0 2px 8px rgba(93, 58, 46, 0.05);
-  --shadow-card: 0 8px 40px rgba(93, 58, 46, 0.07), 0 2px 8px rgba(93, 58, 46, 0.04);
-  --shadow-hover: 0 20px 60px rgba(93, 58, 46, 0.13), 0 4px 16px rgba(93, 58, 46, 0.07);
-  --shadow-nav: 0 4px 32px rgba(93, 58, 46, 0.10);
-  --shadow-deep: 0 32px 80px rgba(93, 58, 46, 0.16);
+  /* Soft organic shadows */
+  --shadow-xs: 0 2px 10px rgba(90, 67, 56, 0.04);
+  --shadow-card: 0 6px 28px rgba(90, 67, 56, 0.055), 0 1px 4px rgba(90, 67, 56, 0.03);
+  --shadow-hover: 0 14px 40px rgba(90, 67, 56, 0.09), 0 3px 10px rgba(90, 67, 56, 0.05);
+  --shadow-nav: 0 2px 24px rgba(90, 67, 56, 0.07);
+  --shadow-deep: 0 24px 60px rgba(90, 67, 56, 0.11);
 
   /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --radius-sm: 12px;
   --radius-md: 18px;
-  --radius-lg: 26px;
+  --radius-lg: 24px;
   --radius-xl: 50px;
 
   /* Transitions */
@@ -51,12 +51,12 @@
   --font-sans: 'Noto Sans TC', 'PingFang TC', 'Heiti TC', sans-serif;
 
   /* Layout */
-  --max-width: 1300px;
+  --max-width: 1240px;
   --header-h: 82px;
 
-  /* Decorative */
-  --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #E8CC60 50%, #B8962C 100%);
-  --warm-gradient: linear-gradient(160deg, var(--color-base) 0%, #F2E8D6 100%);
+  /* Soft natural gradients */
+  --gold-gradient: linear-gradient(135deg, #B89B72 0%, #CBB28D 50%, #A3865F 100%);
+  --warm-gradient: linear-gradient(160deg, var(--color-base) 0%, #EFE8DC 100%);
 }
 
 /* ── Reset & Base ────────────────────────────────────────── */
@@ -129,7 +129,7 @@ h5 {
 }
 
 .section-wrap {
-  padding: 96px 0;
+  padding: 112px 0;
 }
 
 /* ── Section Headers ─────────────────────────────────────── */

@@ -4,8 +4,9 @@
 
 .site-footer {
   position: relative;
-  background: color-mix(in srgb, var(--color-primary) 100%, #1a1a1a 40%);
-  color: color-mix(in srgb, var(--color-base) 70%, transparent);
+  background: #463A32;
+  color: rgba(250, 246, 240, 0.88);
+  padding-top: 20px;
   padding-bottom: 0;
   overflow: hidden;
 
@@ -172,8 +173,8 @@
     display: inline-flex;
     align-items: center;
     padding: 6px 0;
-    font-size: 0.85rem;
-    color: color-mix(in srgb, var(--color-base) 50%, transparent);
+    font-size: 0.86rem;
+    color: rgba(250, 246, 240, 0.82);
     letter-spacing: 0.04em;
     transition: color 0.25s ease, padding-left 0.25s ease;
     position: relative;
@@ -225,7 +226,7 @@
 
 .contact-value {
   font-size: 0.84rem;
-  color: color-mix(in srgb, var(--color-base) 60%, transparent);
+  color: rgba(250, 246, 240, 0.84);
   letter-spacing: 0.04em;
   line-height: 1.5;
 }
@@ -322,13 +323,13 @@
 }
 
 .footer-copyright {
-  font-size: 0.75rem;
-  color: color-mix(in srgb, var(--color-base) 28%, transparent);
-  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+  color: rgba(250, 246, 240, 0.72);
+  letter-spacing: 0.05em;
 }
 
 .footer-credit {
-  font-size: 0.72rem;
-  color: color-mix(in srgb, var(--color-base) 20%, transparent);
-  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+  color: rgba(250, 246, 240, 0.74);
+  letter-spacing: 0.05em;
 }

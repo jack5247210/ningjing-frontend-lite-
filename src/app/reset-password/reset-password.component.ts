@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-reset-password',
@@ -21,11 +21,11 @@ export class ResetPasswordComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private http: HttpClient,
+    private authService: AuthService,
     private router: Router
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
     if (!this.token) {
       this.message = '無效的重設連結';
@@ -33,14 +33,14 @@ export class ResetPasswordComponent implements OnInit {
     }
   }
 
-  submit() {
+  submit(): void {
     if (!this.newPassword || !this.confirmPassword) {
       this.message = '請填寫所有欄位';
       this.success = false;
       return;
     }
-    if (this.newPassword.length < 6) {
-      this.message = '密碼長度至少 6 位';
+    if (this.newPassword.length < 8) {
+      this.message = '密碼長度至少需 8 個字元';
       this.success = false;
       return;
     }
@@ -51,10 +51,7 @@ export class ResetPasswordComponent implements OnInit {
     }
 
     this.loading = true;
-    this.http.post('http://localhost:8080/api/auth/reset-password', {
-      token: this.token,
-      newPassword: this.newPassword
-    }).subscribe({
+    this.authService.resetPassword(this.token, this.newPassword).subscribe({
       next: (res: any) => {
         this.message = res.message || '密碼重設成功';
         this.success = true;

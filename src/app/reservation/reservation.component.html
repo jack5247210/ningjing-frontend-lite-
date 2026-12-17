@@ -1,19 +1,28 @@
-<div class="member-layout">
-  <app-member-sidebar></app-member-sidebar>
+<div class="member-layout" [class.guest-mode]="!isLoggedIn">
+  <app-member-sidebar *ngIf="isLoggedIn"></app-member-sidebar>
+
   <main class="main-content">
     <div class="reservation-container">
-      <div class="back-link">
-        <a routerLink="/store" class="btn-ghost">‹ 返回療程介紹</a>
+      <div class="res-top-bar">
+        <a routerLink="/store" class="btn-ghost">‹ 返回芳療課程</a>
+        <a routerLink="/faq" class="btn-ghost">預約與體驗須知 FAQ</a>
       </div>
 
-      <!-- ── 日历卡片 ── -->
+      <header class="res-header">
+        <span class="res-eyebrow">ONLINE RESERVATION</span>
+        <h1>線上預約專屬時段</h1>
+        <p>每日專注接待 {{ brand.dailyCapacity }} 位貴賓・開放明日（含）起 21 天內線上預約・週四固定公休</p>
+      </header>
+
+      <!-- Step 1: Calendar Card -->
       <div class="card content-card">
+        <h3 class="card-title">1. 選擇預約日期</h3>
         <div class="calendar-nav">
-          <button (click)="prevMonth()" class="nav-btn">上個月</button>
+          <button type="button" (click)="prevMonth()" class="nav-btn">上個月</button>
           <div class="calendar-title">{{ currentYear }} 年 {{ currentMonth + 1 }} 月</div>
           <div class="nav-actions">
-            <button (click)="goToToday()" class="nav-btn btn-today">今天</button>
-            <button (click)="nextMonth()" class="nav-btn">下個月</button>
+            <button type="button" (click)="goToToday()" class="nav-btn btn-today">本月</button>
+            <button type="button" (click)="nextMonth()" class="nav-btn">下個月</button>
           </div>
         </div>
 
@@ -23,70 +32,142 @@
         </div>
 
         <div class="calendar-grid">
-  <div *ngFor="let date of daysInMonth"
-       class="calendar-cell"
-       [class.available]="isDateAvailable(date)"
-       [class.disabled]="!isDateAvailable(date)"
-       [class.selected]="selectedDate === formatYMD(date)"
-       [class.today]="isToday(date)"
-       (click)="selectDate(date)">
-    <div class="day-number">{{ date.getDate() }}</div>
-    <div class="slots-info">
+          <div *ngFor="let date of daysInMonth"
+               class="calendar-cell"
+               [class.available]="isDateAvailable(date)"
+               [class.disabled]="!isDateAvailable(date)"
+               [class.selected]="selectedDate === formatYMD(date)"
+               [class.today]="isToday(date)"
+               (click)="selectDate(date)">
+            <div class="day-number">{{ date.getDate() }}</div>
+            <div class="slots-info">
+              <ng-container *ngIf="holidays.has(formatYMD(date)); else notManualHoliday">
+                <span class="status-holiday">{{ holidays.get(formatYMD(date)) || '公休' }}</span>
+              </ng-container>
+              <ng-template #notManualHoliday>
+                <span *ngIf="date.getDay() === 4" class="status-holiday">週四公休</span>
+                <span *ngIf="date.getDay() !== 4 && isOutOfRange(date)" class="status-full">未開放</span>
+                <span *ngIf="date.getDay() !== 4 && !isOutOfRange(date) && isDateAvailable(date)" class="status-available">
+                  尚餘 {{ getRemainingSlots(date) }} 席
+                </span>
+                <span *ngIf="date.getDay() !== 4 && !isOutOfRange(date) && !isDateAvailable(date)" class="status-full">已額滿</span>
+              </ng-template>
+            </div>
+          </div>
+        </div>
 
-      <!-- ✅ 優先判斷：手動設定的公休日 -->
-      <ng-container *ngIf="holidays.has(formatYMD(date)); else notManualHoliday">
-        <span class="status-holiday">{{ holidays.get(formatYMD(date)) || '公休' }}</span>
-      </ng-container>
+        <!-- Step 2: Per-slot real-time selector -->
+        <h3 class="card-title" style="margin-top: 12px;">2. 選擇當日可預約時段</h3>
+        <div *ngIf="!selectedDate" class="slot-hint">請先點選上方日曆中標示「尚餘名額」的日期，即可查看即時可用時段。</div>
+        <div *ngIf="selectedDate && loadingSlots" class="slot-hint">正在查詢 {{ selectedDate }} 即時時段...</div>
+        <div *ngIf="selectedDate && !loadingSlots" class="slots-grid">
+          <button
+            *ngFor="let slot of slots"
+            type="button"
+            class="slot-btn"
+            [class.selected]="selectedTime === slot.value"
+            [class.unavailable]="!slot.available"
+            [disabled]="!slot.available"
+            (click)="chooseTimeSlot(slot)">
+            <span class="slot-label">{{ slot.label }}</span>
+            <span class="slot-badge">{{ slot.available ? (selectedTime === slot.value ? '已選擇' : '可預約') : slot.reason }}</span>
+          </button>
+        </div>
 
-      <!-- 不是手動公休日，才接著判斷其他狀態 -->
-      <ng-template #notManualHoliday>
-        <!-- 週四固定公休 -->
-        <span *ngIf="date.getDay() === 4" class="status-holiday">週四公休</span>
-        <!-- 可預約 -->
-        <span *ngIf="date.getDay() !== 4 && isDateAvailable(date)" class="status-available">可預約</span>
-        <!-- 額滿 -->
-        <span *ngIf="date.getDay() !== 4 && !isDateAvailable(date)" class="status-full">額滿</span>
-      </ng-template>
-
-    </div>
-  </div>
-</div>
+        <!-- Step 3: Treatment & Pre-session Preferences -->
+        <h3 class="card-title" style="margin-top: 40px;">3. 選擇課程與課前溝通備註</h3>
 
         <div class="form-row">
-          <label>選擇療程</label>
+          <label>選擇芳療課程 <span style="color: var(--color-secondary);">*</span></label>
           <select [(ngModel)]="selectedProductId" class="form-select">
-            <option *ngFor="let p of products" [value]="p.productId">{{ p.title }}</option>
+            <option *ngFor="let p of products" [ngValue]="p.productId">
+              {{ p.title }}（{{ p.duration }} 分鐘・NT$ {{ p.price | number }}）
+            </option>
           </select>
+          <div class="selected-course-pill" *ngIf="selectedProduct">
+            <span>{{ selectedProduct.title }}</span>
+            <span>{{ selectedProduct.duration }} 分鐘｜NT$ {{ selectedProduct.price | number }}</span>
+          </div>
         </div>
 
         <div class="form-row">
-          <label>選擇精油（可選）</label>
+          <label>加選帶回家的單方／複方精油（選填）</label>
           <select [(ngModel)]="selectedOilId" class="form-select">
-            <option [value]="null">無</option>
-            <option *ngFor="let oil of oils" [value]="oil.oilId">{{ oil.name }} - NT$ {{ oil.price }}</option>
+            <option [ngValue]="null">暫不加購，現場由 Joyce 免費客製課程用油</option>
+            <option *ngFor="let oil of oils" [ngValue]="oil.oilId">{{ oil.name }}（{{ oil.capacity }}）– NT$ {{ oil.price | number }}</option>
           </select>
         </div>
 
+        <div class="pref-grid">
+          <div class="form-row">
+            <label>聯絡手機（選填，便於當日聯繫）</label>
+            <input type="tel" [(ngModel)]="contactPhone" placeholder="例如 0912345678" class="form-input" />
+          </div>
+
+          <div class="form-row">
+            <label>是否首次造訪寧境？</label>
+            <select [(ngModel)]="isFirstVisit" class="form-select">
+              <option [ngValue]="true">是的，第一次前來體驗</option>
+              <option [ngValue]="false">曾經造訪過寧境</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>偏好按摩力道</label>
+            <select [(ngModel)]="pressurePreference" class="form-select">
+              <option *ngFor="let opt of pressureOptions" [value]="opt">{{ opt }}</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>香氣偏好</label>
+            <select [(ngModel)]="aromaPreference" class="form-select">
+              <option *ngFor="let opt of aromaOptions" [value]="opt">{{ opt }}</option>
+            </select>
+          </div>
+        </div>
+
         <div class="form-row">
-          <label>選擇時段</label>
-          <select [(ngModel)]="selectedTime" class="form-select">
-            <option *ngFor="let t of timeOptions" [value]="t.value">{{ t.label }}</option>
-          </select>
+          <label>課前身心與安全備註（選填）</label>
+          <textarea
+            [(ngModel)]="healthNotes"
+            rows="3"
+            class="form-textarea"
+            placeholder="例如：懷孕週數、正值生理期、敏弱肌、對特定植物氣味過敏、近期扭傷或希望避開的部位..."></textarea>
+          <label *ngIf="healthNotes.trim()" class="consent-check" style="margin-top: 10px;">
+            <input type="checkbox" [(ngModel)]="healthConsentAccepted" />
+            <span>我同意提供上述身心狀態備註，僅供芳療師 Joyce 於課前進行安全與用油評估使用，絕不移作其他用途（依個資法第 6 條與第 8 條）。</span>
+          </label>
+        </div>
+
+        <!-- Policy Confirmation -->
+        <div class="policy-box">
+          <label class="consent-check">
+            <input type="checkbox" [(ngModel)]="policyAccepted" />
+            <span>
+              我已了解寧境為每日限兩位之預約制芳療工作室，如需改期或取消將提前 <strong>{{ brand.cancellationNoticeHours }} 小時</strong>告知，且本服務屬身心舒緩體驗非醫療行為；並同意
+              <a routerLink="/terms" target="_blank">《預約與服務條款》</a> 與 <a routerLink="/privacy-policy" target="_blank">《隱私權政策》</a>。
+            </span>
+          </label>
         </div>
 
         <div class="booking-action">
-          <div class="selected-info" *ngIf="selectedDate">已選擇日期：{{ selectedDate }}</div>
-          <button (click)="submitAppointment()" [disabled]="loading || !selectedDate" class="btn-primary">
-            {{ loading ? '預約處理中...' : '確認預約' }}
+          <div class="selected-info">
+            <span *ngIf="selectedDate && selectedTime">已選時段：{{ selectedDate }} {{ selectedTime }}</span>
+            <span *ngIf="!selectedDate || !selectedTime" style="color: var(--color-text-light); font-weight: 300;">請完成日期與時段選擇</span>
+          </div>
+          <button type="button" (click)="submitAppointment()" [disabled]="loading || !selectedDate || !selectedTime" class="btn-primary">
+            {{ loading ? '預約處理中...' : (isLoggedIn ? '送出預約申請' : '登入並送出預約') }}
           </button>
         </div>
+
         <div *ngIf="error" class="error-msg">{{ error }}</div>
       </div>
 
-      <!-- ── 我的预约列表 ── -->
-      <div class="card content-card">
+      <!-- My Appointments (logged-in users) -->
+      <div class="card content-card" *ngIf="isLoggedIn">
         <h3 class="card-title">我的預約紀錄</h3>
-        <div *ngIf="appointments.length === 0" class="empty-text">尚無預約紀錄</div>
+        <div *ngIf="appointments.length === 0" class="empty-text">尚無進行中的預約紀錄</div>
         <div *ngFor="let apt of appointments" class="apt-item">
           <div class="apt-info">
             <div class="apt-header">
@@ -98,9 +179,12 @@
               </span>
             </div>
             <div class="apt-time">{{ apt.appointmentTime | date:'yyyy-MM-dd HH:mm' }}</div>
-            <div *ngIf="apt['oilName']" class="apt-oil">精油：{{ apt['oilName'] }}</div>
+            <div *ngIf="apt.oilName" class="apt-oil">加購精油：{{ apt.oilName }}</div>
+            <div *ngIf="apt.pressurePreference || apt.aromaPreference" class="apt-oil">
+              偏好：{{ apt.pressurePreference }}／{{ apt.aromaPreference }}
+            </div>
           </div>
-          <button *ngIf="apt.status !== 'cancelled'" class="btn-ghost" (click)="cancelAppointment(apt.appointmentId)">取消預約</button>
+          <button type="button" *ngIf="apt.status !== 'cancelled'" class="btn-ghost" (click)="cancelAppointment(apt.appointmentId)">取消預約</button>
         </div>
       </div>
     </div>

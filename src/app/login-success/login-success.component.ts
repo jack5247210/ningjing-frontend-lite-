@@ -1,48 +1,49 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../auth.service';
+import { OilService } from '../oil.service';
 
 @Component({
   selector: 'app-login-success',
   standalone: true,
-  template: '<p>登入中，請稍後...</p>',
+  template: `
+    <div style="min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;">
+      <div class="spinner"></div>
+      <p style="color: var(--color-text-light); letter-spacing: 0.08em;">正在為您完成安全登入驗證...</p>
+    </div>
+  `
 })
 export class LoginSuccessComponent implements OnInit {
-  constructor(private route: ActivatedRoute, private router: Router) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private authService: AuthService,
+    private oilService: OilService
+  ) {}
 
-  ngOnInit() {
-    this.route.queryParams.subscribe(params => {
-      const token = params['token'];
-      if (token) {
-        localStorage.setItem('token', token);
-        try {
-          const payload = this.parseJwt(token);
-          console.log('解析的 payload:', payload);
-          if (payload.userId) localStorage.setItem('userId', payload.userId);
-          if (payload.userName) localStorage.setItem('userName', payload.userName);
-          if (payload.isAdmin !== undefined) localStorage.setItem('isAdmin', String(payload.isAdmin));
-          if (payload.sub) localStorage.setItem('userEmail', payload.sub);
-        } catch (e) {
-          console.error('JWT 解析失敗', e);
+  ngOnInit(): void {
+    const code = this.route.snapshot.queryParamMap.get('code');
+    if (code) {
+      this.authService.exchangeOAuthCode(code).subscribe({
+        next: (res) => {
+          this.oilService.refreshCart();
+          const returnUrl = sessionStorage.getItem('oauth_return_url');
+          sessionStorage.removeItem('oauth_return_url');
+          if (returnUrl && returnUrl.startsWith('/')) {
+            this.router.navigateByUrl(returnUrl);
+          } else if (res?.admin) {
+            this.router.navigateByUrl('/admin');
+          } else {
+            this.router.navigateByUrl('/member');
+          }
+        },
+        error: () => {
           this.router.navigateByUrl('/login');
-          return;
         }
-        // 强制跳转并刷新
-        window.location.href = '/member';
-      } else {
-        this.router.navigateByUrl('/login');
-      }
-    });
-  }
+      });
+      return;
+    }
 
-  private parseJwt(token: string): any {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(jsonPayload);
+    this.router.navigateByUrl('/login');
   }
 }

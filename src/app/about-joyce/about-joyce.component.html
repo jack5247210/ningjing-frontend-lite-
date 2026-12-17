@@ -1,23 +1,71 @@
 <section class="intro-section">
   <div class="container">
-    <div class="intro-text">
-      <h1 class="page-title">關於 Joyce</h1>
-      <p class="description">低調隱身於南高雄的芳療個人工作室。為確保唯一的療癒師 Joyce 的體力、專注力與能量狀態可呈現最佳服務品質，每日專注接待兩位個案預約。</p>
-      <p class="description">彷若將世俗喧囂紛擾隔絕在外，寧靜空靈的身心靈樂音，流轉在典雅舒適的能量療癒空間——由您一人自在獨享！您可以放心卸下交際面具，沈澱下來給自己一段深度的身心對話之旅。</p>
-      <p class="description">堅持使用高品質的肯園芳香樂府系列與世界各地優質小農之精純植物油。依個人身心靈狀態，透過現場選香或直覺盲抽，為您量身調製專屬療程。</p>
+    <!-- Hero Card with Studio Visual -->
+    <div class="therapist-hero">
+      <div class="therapist-photo">
+        <img src="/assets/photo2.png" alt="寧境芳療工作室與芳療師 Joyce 的專屬空間" />
+      </div>
+      <div class="therapist-bio">
+        <span class="bio-eyebrow">ABOUT JOYCE · AROMATHERAPIST</span>
+        <h1 class="page-title">關於芳療師 Joyce</h1>
+        <p class="description">
+          低調隱身於南高雄的個人芳療工作室。為了讓唯一的芳療師 Joyce 保持最純粹的體力、專注力與沉靜狀態，我們堅持<strong>每日專注接待兩位貴賓</strong>。
+        </p>
+        <p class="description">
+          推開門，把城市的喧囂與緊繃輕輕留在門外。柔和空靈的樂音在溫潤空間中流轉——這段靜謐時光由您一人自在獨享，您可以安心卸下日常面具，給自己一段深度的身心對話旅程。
+        </p>
+        <p class="description">
+          全場堅持選用高品質<strong>肯園芳香樂府</strong>系列與世界各地優質小農精純植物油。依您當下的身心步調，透過現場選香或直覺盲抽，量身調製當日專屬複方用油。
+        </p>
+      </div>
     </div>
 
+    <!-- Trust Highlights -->
+    <div class="highlights-row">
+      <div class="highlight-card" *ngFor="let h of highlights">
+        <span class="highlight-num">{{ h.number }}</span>
+        <span class="highlight-label">{{ h.label }}</span>
+      </div>
+    </div>
+
+    <!-- Categorized Qualification Timeline -->
     <div class="tree-section">
-      <h2 class="section-title">進修與證照軌跡</h2>
+      <h2 class="section-title">專業進修與國際認證軌跡</h2>
+      <p class="section-desc">十年來持續在國際芳療、孕產呵護、身體力學與聲波靜心領域深耕學習</p>
+
+      <div class="cert-filter-bar">
+        <button type="button" [class.active]="selectedCategory === 'all'" (click)="selectedCategory = 'all'">全部軌跡</button>
+        <button type="button" [class.active]="selectedCategory === 'aroma'" (click)="selectedCategory = 'aroma'">芳療與孕產核心</button>
+        <button type="button" [class.active]="selectedCategory === 'body'" (click)="selectedCategory = 'body'">身體手法與瑜珈</button>
+        <button type="button" [class.active]="selectedCategory === 'holistic'" (click)="selectedCategory = 'holistic'">聲波與身心探索</button>
+      </div>
+
       <div class="timeline-tree">
-        <div *ngFor="let cert of certificates; let i = index" class="tree-node" [class.even]="i % 2 === 1">
+        <div *ngFor="let cert of filteredCertificates; let i = index" class="tree-node" [class.even]="i % 2 === 1">
           <div class="node-content">
-            <div class="node-year">{{ cert.year }}</div>
+            <div class="node-head">
+              <div class="node-year">{{ cert.year }}</div>
+              <span class="tag tag-sage">{{ cert.categoryLabel }}</span>
+            </div>
             <ul class="cert-list">
               <li *ngFor="let item of cert.items">{{ item }}</li>
             </ul>
           </div>
         </div>
+      </div>
+
+      <p class="credential-note">
+        ※ 備註：以上紀錄包含海外專業機構培訓、證書與協會會員資格；本工作室所提供之芳療按摩、植物調油與聲波靜心課程均屬身心舒緩保養體驗，非台灣法定醫療或物理治療行為。
+      </p>
+    </div>
+
+    <!-- Bottom Conversion CTA -->
+    <div class="therapist-cta">
+      <h2>準備好為自己留一段安靜的時光了嗎？</h2>
+      <p>您可以先瀏覽為不同身心步調設計的芳療課程，或直接查看近期可預約的專屬檔期。</p>
+      <div class="cta-actions">
+        <a routerLink="/store" class="btn-outline">探索芳療課程</a>
+        <a routerLink="/reservation" class="btn-primary">預約 Joyce 專屬時段</a>
       </div>
     </div>
   </div>

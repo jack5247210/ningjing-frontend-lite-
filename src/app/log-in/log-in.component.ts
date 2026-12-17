@@ -1,60 +1,82 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { DialogService } from '../dialog.service';
+import { OilService } from '../oil.service';
 
 @Component({
   selector: 'app-log-in',
+  standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './log-in.component.html',
   styleUrls: ['./log-in.component.scss']
 })
-export class LogInComponent {
-  email: string = '';
-  password: string = '';
+export class LogInComponent implements OnInit {
+  email = '';
+  password = '';
+  loading = false;
+  returnUrl = '';
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private authService: AuthService,
-    private dialogService: DialogService   // ← 在 constructor 里
-  ) { }
+    private oilService: OilService,
+    private dialogService: DialogService
+  ) {}
 
-  goToRegister() {
-    this.router.navigateByUrl('/register');
+  ngOnInit(): void {
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '';
   }
 
-  login() {
-    // 電子郵件正規化
+  get googleOAuthUrl(): string {
+    return this.authService.googleOAuthUrl;
+  }
+
+  startGoogleLogin(): void {
+    if (this.returnUrl && this.returnUrl.startsWith('/')) {
+      sessionStorage.setItem('oauth_return_url', this.returnUrl);
+    } else {
+      sessionStorage.removeItem('oauth_return_url');
+    }
+  }
+
+  goToRegister(): void {
+    this.router.navigate(['/register'], {
+      queryParams: this.returnUrl ? { returnUrl: this.returnUrl } : {}
+    });
+  }
+
+  login(): void {
     const normalizedEmail = this.email.trim().toLowerCase();
+    if (!normalizedEmail || !this.password) {
+      this.dialogService.alert('請輸入電子郵件與密碼');
+      return;
+    }
 
-    const loginData = {
-      email: normalizedEmail,
-      password: this.password
-    };
-
-    this.authService.login(loginData).subscribe({
+    this.loading = true;
+    this.authService.login({ email: normalizedEmail, password: this.password }).subscribe({
       next: (response) => {
+        this.loading = false;
         if (response.code === 200) {
-          localStorage.setItem('token', response.token);   // 新增
-          localStorage.setItem('userId', response.userId);
-          localStorage.setItem('userName', response.name);
-          localStorage.setItem('isAdmin', response.admin);
-          localStorage.setItem('userEmail', response.email);
-          this.dialogService.alert('登入成功', '提示');
+          this.oilService.refreshCart();
+          this.dialogService.alert('登入成功，歡迎回到寧境', '提示');
 
-          if (response.admin) {
+          if (this.returnUrl && this.returnUrl.startsWith('/')) {
+            this.router.navigateByUrl(this.returnUrl);
+          } else if (response.admin) {
             this.router.navigateByUrl('/admin');
           } else {
             this.router.navigateByUrl('/member');
           }
         } else {
-          this.dialogService.alert('登入失敗：' + response.message);
+          this.dialogService.alert(response.message || '帳號或密碼不正確');
         }
       },
       error: (err) => {
-        console.error('登入錯誤', err);
-        alert('系統錯誤，請稍後再試');
+        this.loading = false;
+        this.dialogService.alert(err?.error?.message || '系統錯誤，請稍後再試');
       }
     });
   }

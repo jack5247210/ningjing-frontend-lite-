@@ -1,7 +1,7 @@
 @if (!loading && !error && product) {
   <div class="product-detail-page container">
     <div class="back-link">
-      <a routerLink="/store" class="btn-ghost">‹ 返回療程列表</a>
+      <a routerLink="/store" class="btn-ghost">‹ 返回芳療課程列表</a>
     </div>
 
     <div class="detail-grid card">
@@ -11,7 +11,13 @@
 
       <div class="product-info">
         <div class="info-header">
-          <span class="tag tag-sage duration-tag">{{ product.duration }} 分鐘</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+            <span class="tag tag-sage duration-tag" style="margin-bottom: 0;">{{ product.duration }} 分鐘</span>
+            @if (product.category) {
+              <span class="tag tag-brown">{{ product.category }}</span>
+            }
+            <span class="tag tag-brown">每日專注接待 2 位</span>
+          </div>
           <h1 class="main-title">{{ product.title }}</h1>
         </div>
 
@@ -19,18 +25,59 @@
 
         <div class="purchase-action">
           <div class="price-box">
-            <span class="price-label">療程費用</span>
-            <span class="price-amount">NT$ {{ product.price }}</span>
+            <span class="price-label">體驗費用</span>
+            <span class="price-amount">NT$ {{ product.price | number }}</span>
           </div>
-          <button class="btn-primary" (click)="goToReservation()">預約此療程</button>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn-primary" (click)="goToReservation()">查看檔期並預約</button>
+          </div>
         </div>
       </div>
+    </div>
+
+    <!-- Structured SPA Experience Details -->
+    <div class="treatment-details-grid">
+      @if (product.suitableFor) {
+        <section class="detail-panel">
+          <h3>適合這樣的你</h3>
+          <p>{{ product.suitableFor }}</p>
+        </section>
+      }
+
+      @if (product.aromaNotes) {
+        <section class="detail-panel">
+          <h3>香氣與植物油特色</h3>
+          <p>{{ product.aromaNotes }}</p>
+        </section>
+      }
+
+      <section class="detail-panel">
+        <h3>專屬體驗流程</h3>
+        <ol class="steps-list">
+          @for (step of stepItems; track step; let i = $index) {
+            <li>
+              <span class="step-num">0{{ i + 1 }}</span>
+              <span>{{ step }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="detail-panel">
+        <h3>體驗前貼心提醒</h3>
+        <p>{{ product.precautions || defaultPrecautions }}</p>
+        <div style="margin-top: 14px;">
+          <a routerLink="/faq" style="font-size: 0.84rem; color: var(--color-primary); text-decoration: underline;">
+            閱讀更多常見問題與取消改期規範 →
+          </a>
+        </div>
+      </section>
     </div>
   </div>
 } @else if (loading) {
   <div class="loading-spinner">
     <div class="spinner"></div>
-    <p>載入詳情中...</p>
+    <p>載入課程詳情中...</p>
   </div>
 } @else if (error) {
   <div class="error-message">{{ error }}</div>

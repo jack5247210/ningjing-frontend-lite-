@@ -20,32 +20,30 @@ export class OrderHistoryComponent implements OnInit {
   constructor(private oilService: OilService, private router: Router) {}
 
   ngOnInit(): void {
-    const userIdStr = localStorage.getItem('userId');
-    if (!userIdStr) {
-      this.router.navigateByUrl('/login');
+    if (!localStorage.getItem('token')) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/order-history' } });
       return;
     }
-    this.loadOrders(Number(userIdStr));
+    this.loadOrders();
   }
 
-  loadOrders(userId: number) {
+  loadOrders(): void {
     this.loading = true;
-    this.oilService.getUserOrders(userId).subscribe({
+    this.oilService.getMyOrders().subscribe({
       next: (data) => {
         this.orders = data.sort((a, b) =>
           new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime()
         );
         this.loading = false;
       },
-      error: (err) => {
-        console.error('載入歷史訂單失敗', err);
-        this.error = '無法載入訂單';
+      error: () => {
+        this.error = '無法載入歷史訂單，請稍後再試';
         this.loading = false;
       }
     });
   }
 
-  toggleDetail(orderId: number) {
+  toggleDetail(orderId: number): void {
     if (this.expandedOrderId === orderId) {
       this.expandedOrderId = null;
     } else {
@@ -57,20 +55,21 @@ export class OrderHistoryComponent implements OnInit {
     }
   }
 
-  loadOrderItems(orderId: number) {
-    this.oilService.getOrderDetail(orderId).subscribe({
+  loadOrderItems(orderId: number): void {
+    this.oilService.getMyOrderDetail(orderId).subscribe({
       next: (data) => {
         const order = this.orders.find(o => o.orderId === orderId);
         if (order) order.items = data.items;
       },
-      error: (err) => console.error('載入明細失敗', err)
+      error: () => {}
     });
   }
 
   getStatusLabel(status: string): string {
-    const map: { [key: string]: string } = {
-      pending: '待付款',
+    const map: Record<string, string> = {
+      pending: '待處理',
       paid: '已付款',
+      processing: '備貨中',
       shipped: '已出貨',
       completed: '已完成',
       cancelled: '已取消'
@@ -81,7 +80,8 @@ export class OrderHistoryComponent implements OnInit {
   getStatusClass(status: string): string {
     switch (status) {
       case 'pending': return 'status-pending';
-      case 'paid': return 'status-paid';
+      case 'paid':
+      case 'processing': return 'status-paid';
       case 'shipped': return 'status-shipped';
       case 'completed': return 'status-completed';
       case 'cancelled': return 'status-cancelled';

@@ -5,7 +5,6 @@ import { CommentService, CommentRes, CommentReq } from '../comment.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ImageUrlPipe } from '../pipes/image-url.pipe';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { DialogService } from '../dialog.service';
 
 @Component({
@@ -17,25 +16,21 @@ import { DialogService } from '../dialog.service';
 })
 export class ReadArticleComponent implements OnInit {
   article: any = null;
+  articleImages: string[] = [];
   comments: CommentRes[] = [];
-  newComment: string = '';
-  isLoggedIn: boolean = false;
-  safeContent: SafeHtml = '';
+  newComment = '';
+  isLoggedIn = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private articleService: ArticleService,
     private commentService: CommentService,
-    private dialogService: DialogService,
-    private sanitizer: DomSanitizer
+    private dialogService: DialogService
   ) {}
 
-  ngOnInit() {
-    // 檢查登入狀態
-    const token = localStorage.getItem('token');
-    this.isLoggedIn = !!token;
-
+  ngOnInit(): void {
+    this.isLoggedIn = !!localStorage.getItem('token');
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
       this.loadArticle(id);
@@ -43,21 +38,24 @@ export class ReadArticleComponent implements OnInit {
     }
   }
 
-  loadArticle(id: number) {
+  loadArticle(id: number): void {
     this.articleService.getArticleById(id).subscribe({
       next: (data) => {
         this.article = data;
-        // 安全轉換 HTML 內容
-        this.safeContent = this.sanitizer.bypassSecurityTrustHtml(data.content);
+        this.articleImages = data?.articleImg
+          ? String(data.articleImg).split(',').map((s: string) => s.trim()).filter(Boolean)
+          : [];
       },
-      error: (err) => console.error('讀取文章失敗', err)
+      error: () => {
+        this.article = null;
+      }
     });
   }
 
-  loadComments(articleId: number) {
+  loadComments(articleId: number): void {
     this.commentService.getCommentsByArticle(articleId).subscribe({
       next: (data) => (this.comments = data),
-      error: (err) => console.error('讀取評論失敗', err)
+      error: () => {}
     });
   }
 
@@ -77,25 +75,7 @@ export class ReadArticleComponent implements OnInit {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
     const hue = Math.abs(hash) % 360;
-    return `hsl(${hue}, 30%, 75%)`;
-  }
-
-  formatTime(dateStr: string): string {
-    if (!dateStr) return '—';
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return '—';
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffSec = Math.floor(diffMs / 1000);
-    const diffMin = Math.floor(diffSec / 60);
-    const diffHour = Math.floor(diffMin / 60);
-    const diffDay = Math.floor(diffHour / 24);
-
-    if (diffSec < 60) return '剛剛';
-    if (diffMin < 60) return `${diffMin} 分鐘前`;
-    if (diffHour < 24) return `${diffHour} 小時前`;
-    if (diffDay < 7) return `${diffDay} 天前`;
-    return date.toLocaleDateString('zh-TW');
+    return `hsl(${hue}, 26%, 72%)`;
   }
 
   autoResize(event: Event): void {
@@ -104,28 +84,28 @@ export class ReadArticleComponent implements OnInit {
     textarea.style.height = textarea.scrollHeight + 'px';
   }
 
-  submitComment() {
+  submitComment(): void {
     if (!this.newComment.trim()) return;
 
     if (!this.isLoggedIn) {
       this.dialogService.alert('請先登入再留言');
-      this.router.navigateByUrl('/login');
+      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
       return;
     }
 
-    const userId = localStorage.getItem('userId');
     const commentReq: CommentReq = {
       articleId: this.article.articleId,
-      userId: Number(userId),
-      content: this.newComment
+      content: this.newComment.trim()
     };
 
     this.commentService.addComment(commentReq).subscribe({
-      next: (newComment) => {
-        this.comments.unshift(newComment);
+      next: (created) => {
+        this.comments.unshift(created);
         this.newComment = '';
       },
-      error: (err) => console.error('發表評論失敗', err)
+      error: (err) => {
+        this.dialogService.alert(err?.error?.message || '發表留言失敗，請稍後再試');
+      }
     });
   }
 }

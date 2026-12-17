@@ -1,37 +1,73 @@
-<div class="consult-wrapper">
-  <!-- 页面标题 -->
-  <div class="page-header">
-    <h1 class="page-title">🌸 健康生活小幫手</h1>
-    <p class="page-subtitle">點選您困擾的問題，我會為您提供生活建議與 SPA 推薦</p>
-  </div>
+<section class="consult-page">
+  <div class="container">
+    <header class="page-hero">
+      <span class="page-hero-eyebrow">AROMA RITUAL GUIDE</span>
+      <h1 class="page-hero-title">今日選香與舒緩引導</h1>
+      <p class="page-hero-desc">
+        傾聽當下的身心步調。點選最貼近你此刻感受的狀態，為你整理日常自我照顧儀式、香氣靈感與合適的寧境芳療體驗。
+      </p>
+    </header>
 
-  <!-- 上方标签卡片 -->
-  <div class="card card--tags">
-    <div class="tags-grid">
+    <div class="guide-grid">
       <button
-        *ngFor="let tip of tips"
-        class="tag-btn"
-        (click)="selectTip(tip)">
-        {{ tip.question }}
+        *ngFor="let guide of guides"
+        type="button"
+        class="guide-chip"
+        [class.active]="selectedGuide?.id === guide.id"
+        (click)="selectGuide(guide)">
+        <span class="chip-title">{{ guide.label }}</span>
+        <span class="chip-sub">{{ guide.subtitle }}</span>
       </button>
     </div>
+
+    <div class="guide-result card" *ngIf="selectedGuide">
+      <div class="result-header">
+        <div>
+          <span class="result-eyebrow">寧境芳療日常靈感</span>
+          <h2 class="result-title">{{ selectedGuide.label }}</h2>
+        </div>
+        <button type="button" class="btn-ghost" (click)="selectedGuide = null; recommendedProduct = null">重新選擇</button>
+      </div>
+
+      <div class="result-sections">
+        <div class="result-block">
+          <h3>一、今日可以給自己的三個溫柔小儀式</h3>
+          <ol class="ritual-list">
+            <li *ngFor="let item of selectedGuide.dailyRituals">{{ item }}</li>
+          </ol>
+        </div>
+
+        <div class="result-block">
+          <h3>二、空間擴香與香調靈感</h3>
+          <p>{{ selectedGuide.aromaSuggestions }}</p>
+        </div>
+
+        <div class="result-block">
+          <h3>三、推薦體驗方向</h3>
+          <p>{{ selectedGuide.recommendedExperience }}</p>
+        </div>
+      </div>
+
+      <!-- Connected real treatment recommendation from backend -->
+      <div class="recommended-box" *ngIf="loadingRecommendation || recommendedProduct">
+        <div *ngIf="loadingRecommendation" class="rec-loading">正在為您配對寧境芳療課程...</div>
+        <div *ngIf="!loadingRecommendation && recommendedProduct" class="rec-card">
+          <img [src]="recommendedProduct.productImg | imageUrl" [alt]="recommendedProduct.title" class="rec-thumb" />
+          <div class="rec-info">
+            <span class="tag tag-sage">推薦課程 · {{ recommendedProduct.duration }} 分鐘</span>
+            <h4>{{ recommendedProduct.title }}</h4>
+            <p class="rec-price">NT$ {{ recommendedProduct.price | number }}</p>
+          </div>
+          <div class="rec-actions">
+            <a [routerLink]="['/product', recommendedProduct.productId]" class="btn-outline">了解課程</a>
+            <a routerLink="/reservation" [queryParams]="{ productId: recommendedProduct.productId }" class="btn-primary">預約此時段</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="compliance-disclaimer">
+        ※ 貼心聲明：本頁香氣靈感與日常放鬆建議僅供生活保養與身心舒緩參考，非屬醫療行為亦不具醫療效能；若您有持續性身體不適、外傷或特殊健康狀況，請優先諮詢專業醫師意見。現場服務將由芳療師 Joyce 依您當日狀態進行客製選香。
+      </p>
+    </div>
   </div>
-
-  <!-- 下方回答卡片 -->
-  <div class="card card--answer" *ngIf="selectedTip">
-    <div class="answer-header">
-      <span class="answer-avatar">🤖</span>
-      <span class="answer-title">寧境 小幫手</span>
-      <button class="close-btn" (click)="selectedTip = null; displayedAnswer = ''">✕</button>
-    </div>
-
-    <div class="answer-content">
-      <p [innerHTML]="displayedAnswer.replaceAll('\n', '<br>')"></p>
-      <span *ngIf="isTyping" class="typing-cursor">|</span>
-    </div>
-
-    <div class="answer-footer">
-      * 此建議僅供參考，實際療程請諮詢專業芳療師
-    </div>
-  </div>
-</div>
+</section>

@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/ro
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { OilService } from '../oil.service';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-header',
@@ -18,7 +19,11 @@ export class HeaderComponent implements OnInit {
   isScrolled = false;
   mobileMenuOpen = false;
 
-  constructor(private router: Router, private oilService: OilService) {}
+  constructor(
+    private router: Router,
+    private oilService: OilService,
+    private authService: AuthService
+  ) {}
 
   ngOnInit(): void {
     this.checkLoginStatus();
@@ -27,7 +32,7 @@ export class HeaderComponent implements OnInit {
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         this.checkLoginStatus();
-        this.mobileMenuOpen = false; // 路由切換時關閉手機選單
+        this.mobileMenuOpen = false;
       });
 
     window.addEventListener('storage', () => this.checkLoginStatus());
@@ -43,22 +48,19 @@ export class HeaderComponent implements OnInit {
   }
 
   checkLoginStatus(): void {
+    const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
     const adminFlag = localStorage.getItem('isAdmin');
-    this.isLoggedIn = !!userId;
+    this.isLoggedIn = !!(token && userId);
     this.isAdmin = adminFlag === 'true';
     this.userName = localStorage.getItem('userName') || '會員';
     this.oilService.refreshCart();
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('isAdmin');
-    localStorage.removeItem('userEmail');
-
+    // Clear user-specific cart BEFORE removing userId from localStorage
     this.oilService.clearCart();
+    this.authService.clearSession();
 
     this.isLoggedIn = false;
     this.isAdmin = false;

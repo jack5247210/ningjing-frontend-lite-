@@ -27,7 +27,7 @@
   justify-content: center;
   text-align: center;
   background:
-    url('https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80') center / cover no-repeat;
+    url('/assets/photo1.png') center / cover no-repeat;
   overflow: hidden;
 }
 
@@ -358,10 +358,10 @@
 /* ── 5. Invitation / CTA Section ───────────────────────── */
 .section-invitation {
   .invitation-box {
-    background: linear-gradient(150deg,
-        #3A2018 0%,
-        #4A2C1E 50%,
-        #3D2418 100%);
+    background: linear-gradient(155deg,
+        #4B3E35 0%,
+        #5B4B40 52%,
+        #4A4F40 100%);
     padding: 88px 48px;
     border-radius: var(--radius-lg);
     text-align: center;

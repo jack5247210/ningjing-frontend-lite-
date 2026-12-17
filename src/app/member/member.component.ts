@@ -1,20 +1,23 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AppointmentService, AppointmentRes } from '../appointment.service';
+import { AuthService } from '../auth.service';
+import { OilService } from '../oil.service';
 import { MemberSidebarComponent } from '../member-sidebar/member-sidebar.component';
 import { DialogService } from '../dialog.service';
+import { BRAND_INFO } from '../constants/brand-info';
 
 @Component({
   selector: 'app-member',
   standalone: true,
-  imports: [CommonModule, FormsModule, MemberSidebarComponent],
+  imports: [CommonModule, FormsModule, RouterLink, MemberSidebarComponent],
   templateUrl: './member.component.html',
   styleUrls: ['./member.component.scss']
 })
 export class MemberComponent implements OnInit {
+  readonly brand = BRAND_INFO;
   userId = 0;
   userName = '';
   userEmail = '';
@@ -30,18 +33,21 @@ export class MemberComponent implements OnInit {
   loadingAppointments = false;
 
   lineBound = false;
+  lineBindCode = '';
+  generatingCode = false;
 
   constructor(
     private appointmentService: AppointmentService,
+    private authService: AuthService,
+    private oilService: OilService,
     private router: Router,
-    private http: HttpClient,
     private dialogService: DialogService
   ) {}
 
   ngOnInit(): void {
     const userIdStr = localStorage.getItem('userId');
-    if (!userIdStr) {
-      this.router.navigateByUrl('/login');
+    if (!userIdStr || !localStorage.getItem('token')) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/member' } });
       return;
     }
     this.userId = parseInt(userIdStr, 10);
@@ -52,59 +58,79 @@ export class MemberComponent implements OnInit {
     this.checkLineBinding();
   }
 
-  loadAppointments() {
+  loadAppointments(): void {
     this.loadingAppointments = true;
-    this.appointmentService.getByUser(this.userId).subscribe({
+    this.appointmentService.getMyAppointments().subscribe({
       next: (data) => {
         this.appointments = data;
         this.loadingAppointments = false;
       },
-      error: (err) => {
-        console.error('載入預約失敗', err);
+      error: () => {
         this.loadingAppointments = false;
       }
     });
   }
 
-  cancelAppointment(appointmentId: number) {
-    this.dialogService.confirm('確定要取消此預約嗎？').subscribe(result => {
+  cancelAppointment(appointmentId: number): void {
+    this.dialogService.confirm('確定要取消此預約嗎？（提醒：距離體驗時間 24 小時內如需異動，建議同時以 LINE 告知）').subscribe(result => {
       if (result) {
-        this.appointmentService.cancel(appointmentId, this.userId).subscribe({
+        this.appointmentService.cancel(appointmentId).subscribe({
           next: () => {
             this.dialogService.alert('已取消預約');
             this.loadAppointments();
           },
-          error: (err) => console.error(err)
-        });
-      }
-    });
-  }
-
-  checkLineBinding() {
-    this.http.get<{lineUserId: string}>('http://localhost:8080/api/auth/line-status').subscribe({
-      next: (res) => this.lineBound = res.lineUserId != null,
-      error: () => {}
-    });
-  }
-
-  unbindLine() {
-    this.dialogService.confirm('確定取消 LINE 提醒嗎？').subscribe(result => {
-      if (result) {
-        this.http.post('http://localhost:8080/api/auth/unbind-line', {}).subscribe({
-          next: () => {
-            this.lineBound = false;
-            this.dialogService.alert('已取消 LINE 绑定');
-          },
           error: (err) => {
-            console.error('解绑失败', err);
-            this.dialogService.alert('操作失败，请稍后再试');
+            this.dialogService.alert(err?.error?.message || '取消預約失敗，請稍後再試');
           }
         });
       }
     });
   }
 
-  changePassword() {
+  checkLineBinding(): void {
+    this.authService.getLineStatus().subscribe({
+      next: (res) => {
+        this.lineBound = Boolean(res.bound || res.lineUserId);
+        if (this.lineBound) {
+          this.lineBindCode = '';
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  generateLineBindCode(): void {
+    this.generatingCode = true;
+    this.authService.createLineBindCode().subscribe({
+      next: (res) => {
+        this.lineBindCode = res.code;
+        this.generatingCode = false;
+      },
+      error: () => {
+        this.generatingCode = false;
+        this.dialogService.alert('無法產生綁定碼，請稍後再試');
+      }
+    });
+  }
+
+  unbindLine(): void {
+    this.dialogService.confirm('確定取消 LINE 預約提醒嗎？').subscribe(result => {
+      if (result) {
+        this.authService.unbindLine().subscribe({
+          next: () => {
+            this.lineBound = false;
+            this.lineBindCode = '';
+            this.dialogService.alert('已取消 LINE 綁定');
+          },
+          error: () => {
+            this.dialogService.alert('操作失敗，請稍後再試');
+          }
+        });
+      }
+    });
+  }
+
+  changePassword(): void {
     this.passwordError = '';
     this.passwordSuccess = '';
     if (!this.oldPassword || !this.newPassword || !this.confirmPassword) {
@@ -115,15 +141,12 @@ export class MemberComponent implements OnInit {
       this.dialogService.alert('新密碼與確認密碼不一致');
       return;
     }
-    if (this.newPassword.length < 6) {
-      this.dialogService.alert('新密碼長度至少6位');
+    if (this.newPassword.length < 8) {
+      this.dialogService.alert('新密碼長度至少需 8 個字元');
       return;
     }
     this.changingPassword = true;
-    this.http.post('http://localhost:8080/api/auth/change-password', {
-      oldPassword: this.oldPassword,
-      newPassword: this.newPassword
-    }).subscribe({
+    this.authService.changePassword(this.oldPassword, this.newPassword).subscribe({
       next: (res: any) => {
         this.changingPassword = false;
         if (res.code === 200) {
@@ -142,8 +165,10 @@ export class MemberComponent implements OnInit {
     });
   }
 
-  logout() {
-    localStorage.clear();
+  logout(): void {
+    this.oilService.clearCart();
+    this.authService.clearSession();
+    this.oilService.refreshCart();
     this.router.navigateByUrl('/login');
   }
 }
