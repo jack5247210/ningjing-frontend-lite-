@@ -3,27 +3,21 @@ import { environment } from '../../environments/environment';
 
 @Pipe({
   name: 'imageUrl',
-  standalone: true,
+  standalone: true
 })
 export class ImageUrlPipe implements PipeTransform {
-  transform(value: string | null | undefined): string {
-    if (!value) return '/assets/photo1.png';
-    // Support comma-separated image lists (e.g. articles with multiple images)
-    const first = value.split(',')[0].trim();
-    if (!first) return '/assets/photo1.png';
-
-    if (first.startsWith('http://') || first.startsWith('https://')) {
-      return first;
+  transform(value: string): string {
+    if (!value) return '';
+    if (value.startsWith('http://') || value.startsWith('https://')) {
+      return value;                           // 已是完整 URL，直接返回
     }
-    if (first.startsWith('/uploads/')) {
-      return `${environment.apiBaseUrl}${first}`;
+    if (value.startsWith('/uploads/')) {
+      return environment.apiBaseUrl + value;
     }
-    if (first.startsWith('/assets/')) {
-      return first;
+    // 纯文件名（不含斜杠），映射到 Angular 的 assets 目录
+    if (!value.includes('/')) {
+      return '/assets/' + value;
     }
-    if (!first.includes('/')) {
-      return '/assets/' + first;
-    }
-    return first;
+    return value;
   }
 }

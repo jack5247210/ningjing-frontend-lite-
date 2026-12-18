@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
 import { environment } from '../environments/environment';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, BehaviorSubject } from 'rxjs';   // 加入 BehaviorSubject
 
 export interface EssentialOil {
   oilId: number;
@@ -13,22 +13,23 @@ export interface EssentialOil {
   oilImg: string;
   stock: number;
   category: string;
-  isVisible?: boolean;
 }
 
+// 精油订单项
 export interface OilOrderItem {
   itemId: number;
   orderId: number;
   oilId: number;
   quantity: number;
   unitPrice: number;
-  oilName?: string;
+  oilName?: string;    // 后端通过 @Transient 填充
 }
 
+// 精油订单
 export interface OilOrder {
   orderId: number;
   userId: number;
-  orderDate: string;
+  orderDate: string;    // ISO 日期字符串
   totalAmount: number;
   discount: number;
   finalAmount: number;
@@ -48,7 +49,7 @@ export interface OrderItem {
 }
 
 export interface OrderRequest {
-  userId?: number;
+  userId: number;
   items: OrderItem[];
   address: string | null;
   recipientName: string;
@@ -70,13 +71,11 @@ export class OilService {
   private shopUrl = `${this.baseUrl}/oil-shop`;
   private adminUrl = `${this.baseUrl}/admin/oils`;
 
+  // 購物車狀態管理
   private cartSubject = new BehaviorSubject<any[]>(this.getCart());
   public cart$ = this.cartSubject.asObservable();
 
-  private cartVisibleSubject = new BehaviorSubject<boolean>(false);
-  public cartVisible$ = this.cartVisibleSubject.asObservable();
-
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getCategories(): Observable<string[]> {
     return this.http.get<string[]>(`${this.shopUrl}/categories`);
@@ -118,38 +117,44 @@ export class OilService {
     return this.http.get<EssentialOil>(`${this.shopUrl}/oils/${id}`);
   }
 
+  // ✅ 新增：根据当前 userId 生成专属 localStorage 键
   private getCartKey(): string {
     const userId = localStorage.getItem('userId');
-    return userId ? `oilCart_${userId}` : 'oilCart_guest';
+    if (userId) {
+      return `oilCart_${userId}`;   // 例如 oilCart_1
+    }
+    // 未登录时使用一个临时键（但你的系统会在未登录时拦截购买，所以一般不会用到）
+    return 'oilCart_guest';
   }
 
+  // 購物車操作方法
   getCart(): any[] {
     const key = this.getCartKey();
     const cart = localStorage.getItem(key);
+
+    // 如果当前用户有购物车，直接返回
     if (cart) {
-      try {
-        return JSON.parse(cart);
-      } catch {
-        return [];
+      return JSON.parse(cart);
+    }
+
+    // 如果没有，检查是否存在旧版本的通用购物车
+    const oldCart = localStorage.getItem('oilCart');   // 旧键
+    if (oldCart) {
+      const parsed = JSON.parse(oldCart);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // 把旧购物车迁移到当前用户的名下
+        this.saveCart(parsed);
+        // 删除旧键，避免下次再次读取
+        localStorage.removeItem('oilCart');
+        return parsed;
       }
     }
 
-    const oldCart = localStorage.getItem('oilCart');
-    if (oldCart) {
-      try {
-        const parsed = JSON.parse(oldCart);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          this.saveCart(parsed);
-          localStorage.removeItem('oilCart');
-          return parsed;
-        }
-      } catch {
-        // ignore invalid legacy JSON
-      }
-    }
+    // 都没有，返回空数组
     return [];
   }
 
+  // oil.service.ts
   getAllOrders(): Observable<OilOrder[]> {
     return this.http.get<OilOrder[]>(`${this.baseUrl}/admin/orders`);
   }
@@ -158,19 +163,14 @@ export class OilService {
     return this.http.get<OilOrder>(`${this.baseUrl}/admin/orders/${orderId}`);
   }
 
-  getMyOrderDetail(orderId: number): Observable<OilOrder> {
-    return this.http.get<OilOrder>(`${this.shopUrl}/orders/${orderId}`);
-  }
-
   updateOrderStatus(orderId: number, status: string): Observable<void> {
-    const params = new HttpParams().set('status', status);
-    return this.http.put<void>(`${this.baseUrl}/admin/orders/${orderId}/status`, {}, { params });
+    return this.http.put<void>(`${this.baseUrl}/admin/orders/${orderId}/status?status=${status}`, {});
   }
 
   private saveCart(cart: any[]): void {
     const key = this.getCartKey();
     localStorage.setItem(key, JSON.stringify(cart));
-    this.cartSubject.next([...cart]);
+    this.cartSubject.next([...cart]); // 通知所有订阅者
   }
 
   addToCart(oil: EssentialOil, quantity: number): void {
@@ -190,8 +190,10 @@ export class OilService {
     this.saveCart(cart);
   }
 
+
   removeFromCart(oilId: number): void {
-    const cart = this.getCart().filter(item => item.oilId !== oilId);
+    let cart = this.getCart();
+    cart = cart.filter(item => item.oilId !== oilId);
     this.saveCart(cart);
   }
 
@@ -199,7 +201,7 @@ export class OilService {
     const cart = this.getCart();
     const item = cart.find(i => i.oilId === oilId);
     if (item) {
-      item.quantity = Math.max(1, quantity);
+      item.quantity = quantity;
       this.saveCart(cart);
     }
   }
@@ -207,7 +209,7 @@ export class OilService {
   clearCart(): void {
     const key = this.getCartKey();
     localStorage.removeItem(key);
-    this.cartSubject.next([]);
+    this.cartSubject.next([]);   // 推送空数组
   }
 
   uploadImage(file: File): Observable<{ url: string }> {
@@ -215,6 +217,10 @@ export class OilService {
     formData.append('file', file);
     return this.http.post<{ url: string }>(`${this.adminUrl}/upload-image`, formData);
   }
+
+
+  private cartVisibleSubject = new BehaviorSubject<boolean>(false);
+  public cartVisible$ = this.cartVisibleSubject.asObservable();
 
   toggleCartVisibility(): void {
     this.cartVisibleSubject.next(!this.cartVisibleSubject.value);
@@ -224,15 +230,13 @@ export class OilService {
     this.cartVisibleSubject.next(visible);
   }
 
+  // 强制刷新购物车（用于登录/登出切换账号）
   refreshCart(): void {
     this.cartSubject.next(this.getCart());
   }
 
-  getMyOrders(): Observable<OilOrder[]> {
-    return this.http.get<OilOrder[]>(`${this.shopUrl}/orders/me`);
-  }
-
-  getUserOrders(userId: number): Observable<OilOrder[]> {
-    return this.http.get<OilOrder[]>(`${this.shopUrl}/orders/user/${userId}`);
-  }
+  // 取得使用者的歷史訂單（基本資料，不含明細）
+getUserOrders(userId: number): Observable<OilOrder[]> {
+  return this.http.get<OilOrder[]>(`${this.shopUrl}/orders/user/${userId}`);
+}
 }

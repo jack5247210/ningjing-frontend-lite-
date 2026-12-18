@@ -33,7 +33,7 @@
         <div class="card-content">
           <h3 class="article-title">{{ article.title }}</h3>
           <p class="article-summary">
-            {{ article.summary || (article.content | stripHtml:100) }}
+            {{ article.summary || (article.content | slice:0:100) + '…' }}
           </p>
           <div class="article-meta">
             <span class="meta-item">{{ article.publishDate | date:'yyyy-MM-dd' }}</span>

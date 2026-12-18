@@ -1,23 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { AppointmentService, AppointmentRes } from '../appointment.service';
-import { AuthService } from '../auth.service';
-import { OilService } from '../oil.service';
 import { MemberSidebarComponent } from '../member-sidebar/member-sidebar.component';
 import { DialogService } from '../dialog.service';
-import { BRAND_INFO } from '../constants/brand-info';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-member',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MemberSidebarComponent],
+  imports: [CommonModule, FormsModule, MemberSidebarComponent],
   templateUrl: './member.component.html',
   styleUrls: ['./member.component.scss']
 })
 export class MemberComponent implements OnInit {
-  readonly brand = BRAND_INFO;
   userId = 0;
   userName = '';
   userEmail = '';
@@ -34,20 +32,19 @@ export class MemberComponent implements OnInit {
 
   lineBound = false;
   lineBindCode = '';
-  generatingCode = false;
+  generatingLineCode = false;
 
   constructor(
     private appointmentService: AppointmentService,
-    private authService: AuthService,
-    private oilService: OilService,
     private router: Router,
+    private http: HttpClient,
     private dialogService: DialogService
   ) {}
 
   ngOnInit(): void {
     const userIdStr = localStorage.getItem('userId');
-    if (!userIdStr || !localStorage.getItem('token')) {
-      this.router.navigate(['/login'], { queryParams: { returnUrl: '/member' } });
+    if (!userIdStr) {
+      this.router.navigateByUrl('/login');
       return;
     }
     this.userId = parseInt(userIdStr, 10);
@@ -58,39 +55,40 @@ export class MemberComponent implements OnInit {
     this.checkLineBinding();
   }
 
-  loadAppointments(): void {
+  loadAppointments() {
     this.loadingAppointments = true;
-    this.appointmentService.getMyAppointments().subscribe({
+    this.appointmentService.getByUser(this.userId).subscribe({
       next: (data) => {
         this.appointments = data;
         this.loadingAppointments = false;
       },
-      error: () => {
+      error: (err) => {
+        console.error('載入預約失敗', err);
         this.loadingAppointments = false;
       }
     });
   }
 
-  cancelAppointment(appointmentId: number): void {
-    this.dialogService.confirm('確定要取消此預約嗎？（提醒：距離體驗時間 24 小時內如需異動，建議同時以 LINE 告知）').subscribe(result => {
+  cancelAppointment(appointmentId: number) {
+    this.dialogService.confirm('確定要取消此預約嗎？').subscribe(result => {
       if (result) {
-        this.appointmentService.cancel(appointmentId).subscribe({
+        this.appointmentService.cancel(appointmentId, this.userId).subscribe({
           next: () => {
             this.dialogService.alert('已取消預約');
             this.loadAppointments();
           },
           error: (err) => {
-            this.dialogService.alert(err?.error?.message || '取消預約失敗，請稍後再試');
+            this.dialogService.alert(err.error?.message || '取消預約失敗，請稍後再試');
           }
         });
       }
     });
   }
 
-  checkLineBinding(): void {
-    this.authService.getLineStatus().subscribe({
+  checkLineBinding() {
+    this.http.get<{lineUserId: string; bound?: boolean}>(`${environment.apiBaseUrl}/api/auth/line-status`).subscribe({
       next: (res) => {
-        this.lineBound = Boolean(res.bound || res.lineUserId);
+        this.lineBound = res.bound ?? (res.lineUserId != null);
         if (this.lineBound) {
           this.lineBindCode = '';
         }
@@ -99,30 +97,31 @@ export class MemberComponent implements OnInit {
     });
   }
 
-  generateLineBindCode(): void {
-    this.generatingCode = true;
-    this.authService.createLineBindCode().subscribe({
+  generateLineBindCode() {
+    this.generatingLineCode = true;
+    this.http.post<{code: string; expiresInSeconds: number}>(`${environment.apiBaseUrl}/api/auth/line-bind-code`, {}).subscribe({
       next: (res) => {
         this.lineBindCode = res.code;
-        this.generatingCode = false;
+        this.generatingLineCode = false;
       },
-      error: () => {
-        this.generatingCode = false;
-        this.dialogService.alert('無法產生綁定碼，請稍後再試');
+      error: (err) => {
+        this.generatingLineCode = false;
+        this.dialogService.alert(err.error?.message || '產生驗證碼失敗，請稍後再試');
       }
     });
   }
 
-  unbindLine(): void {
-    this.dialogService.confirm('確定取消 LINE 預約提醒嗎？').subscribe(result => {
+  unbindLine() {
+    this.dialogService.confirm('確定取消 LINE 提醒嗎？').subscribe(result => {
       if (result) {
-        this.authService.unbindLine().subscribe({
+        this.http.post(`${environment.apiBaseUrl}/api/auth/unbind-line`, {}).subscribe({
           next: () => {
             this.lineBound = false;
             this.lineBindCode = '';
             this.dialogService.alert('已取消 LINE 綁定');
           },
-          error: () => {
+          error: (err) => {
+            console.error('解綁失敗', err);
             this.dialogService.alert('操作失敗，請稍後再試');
           }
         });
@@ -130,7 +129,7 @@ export class MemberComponent implements OnInit {
     });
   }
 
-  changePassword(): void {
+  changePassword() {
     this.passwordError = '';
     this.passwordSuccess = '';
     if (!this.oldPassword || !this.newPassword || !this.confirmPassword) {
@@ -141,12 +140,15 @@ export class MemberComponent implements OnInit {
       this.dialogService.alert('新密碼與確認密碼不一致');
       return;
     }
-    if (this.newPassword.length < 8) {
-      this.dialogService.alert('新密碼長度至少需 8 個字元');
+    if (this.newPassword.length < 8 || !/[A-Za-z]/.test(this.newPassword) || !/\d/.test(this.newPassword)) {
+      this.dialogService.alert('新密碼長度至少需 8 碼，並包含英文字母與數字');
       return;
     }
     this.changingPassword = true;
-    this.authService.changePassword(this.oldPassword, this.newPassword).subscribe({
+    this.http.post(`${environment.apiBaseUrl}/api/auth/change-password`, {
+      oldPassword: this.oldPassword,
+      newPassword: this.newPassword
+    }).subscribe({
       next: (res: any) => {
         this.changingPassword = false;
         if (res.code === 200) {
@@ -165,10 +167,8 @@ export class MemberComponent implements OnInit {
     });
   }
 
-  logout(): void {
-    this.oilService.clearCart();
-    this.authService.clearSession();
-    this.oilService.refreshCart();
+  logout() {
+    localStorage.clear();
     this.router.navigateByUrl('/login');
   }
 }

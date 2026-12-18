@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 
 export interface ConsultReq {
-  userId?: number;
+  userId: number;
   tags: string;
 }
 
@@ -21,7 +21,7 @@ export interface ProductRes {
 export class ConsultService {
   private apiUrl = `${environment.apiBaseUrl}/api/consult`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   recommend(req: ConsultReq): Observable<ProductRes> {
     return this.http.post<ProductRes>(`${this.apiUrl}/recommend`, req);

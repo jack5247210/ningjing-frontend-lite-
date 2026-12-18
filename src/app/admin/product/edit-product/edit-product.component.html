@@ -1,63 +1,38 @@
 <div class="form-card">
-  <h2 class="form-title">{{ isEdit ? '編輯芳療課程' : '新增芳療課程' }}</h2>
+  <h2 class="form-title">{{ isEdit ? '編輯產品' : '新增產品' }}</h2>
 
   <div class="form-group">
-    <label for="title">課程標題</label>
-    <input type="text" id="title" [(ngModel)]="title" placeholder="輸入課程標題" />
+    <label for="title">產品標題</label>
+    <input type="text" id="title" [(ngModel)]="title" placeholder="輸入產品標題" />
   </div>
 
   <div class="form-row">
     <div class="form-group half">
-      <label for="category">課程分類</label>
-      <input type="text" id="category" [(ngModel)]="category" placeholder="例如：全身舒壓、孕產呵護、聲波靜心" />
+      <label for="price">價格 (NT$)</label>
+      <input type="number" id="price" [(ngModel)]="price" placeholder="例如：1200" />
     </div>
     <div class="form-group half">
-      <label for="price">價格 (NT$)</label>
-      <input type="number" id="price" [(ngModel)]="price" placeholder="例如：2200" />
+      <label for="duration">時長 (分鐘)</label>
+      <input type="number" id="duration" [(ngModel)]="duration" placeholder="例如：60" />
     </div>
   </div>
 
   <div class="form-group">
-    <label for="duration">時長 (分鐘)</label>
-    <input type="number" id="duration" [(ngModel)]="duration" placeholder="例如：90" />
-  </div>
-
-  <div class="form-group">
-    <label for="introduce">簡短介紹（列表摘要）</label>
-    <textarea id="introduce" [(ngModel)]="introduce" rows="2" placeholder="顯示在課程列表卡片上的簡短介紹"></textarea>
+    <label for="introduce">簡短介紹</label>
+    <textarea id="introduce" [(ngModel)]="introduce" rows="2" placeholder="顯示在產品列表的簡短介紹"></textarea>
   </div>
 
   <div class="form-group">
     <label for="description">詳細介紹</label>
-    <textarea id="description" [(ngModel)]="description" rows="4" placeholder="完整芳療體驗介紹（請避免醫療效能宣稱）..."></textarea>
+    <textarea id="description" [(ngModel)]="description" rows="5" placeholder="完整療程介紹..."></textarea>
   </div>
 
   <div class="form-group">
-    <label for="suitableFor">適合族群</label>
-    <textarea id="suitableFor" [(ngModel)]="suitableFor" rows="2" placeholder="例如：長期伏案工作、渴望放慢步調的貴賓"></textarea>
-  </div>
-
-  <div class="form-group">
-    <label for="aromaNotes">香氣與植物油特色</label>
-    <input type="text" id="aromaNotes" [(ngModel)]="aromaNotes" placeholder="例如：肯園芳香樂府複方植物油、現場直覺選香調油" />
-  </div>
-
-  <div class="form-group">
-    <label for="steps">體驗流程（每行一個步驟）</label>
-    <textarea id="steps" [(ngModel)]="steps" rows="3" placeholder="迎賓花草茶與現場選香&#10;專屬客製芳療手技體驗&#10;課後靜心休憩與保養建議"></textarea>
-  </div>
-
-  <div class="form-group">
-    <label for="precautions">體驗前注意事項</label>
-    <textarea id="precautions" [(ngModel)]="precautions" rows="2" placeholder="例如：餐後 1 小時為佳；孕期或敏弱肌請提前告知"></textarea>
-  </div>
-
-  <div class="form-group">
-    <label>課程圖片</label>
+    <label>產品圖片</label>
     <div class="upload-area">
       <label class="upload-btn">
         選擇圖片
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFileSelected($event)" hidden />
+        <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
       </label>
       <span *ngIf="selectedFile" class="file-name">{{ selectedFile.name }}</span>
       <span *ngIf="uploading" class="uploading-hint">上傳中...</span>
@@ -68,7 +43,7 @@
       </div>
       <ng-template #oldImage>
         <div *ngIf="productImg">
-          <img [src]="productImg | imageUrl" alt="原有圖片" />
+          <img [src]="productImg" alt="原有圖片" />
           <p class="old-hint">目前圖片</p>
         </div>
       </ng-template>
@@ -77,8 +52,6 @@
 
   <div class="form-actions">
     <a routerLink="/admin/products" class="btn-secondary">返回列表</a>
-    <button type="button" (click)="submitForm()" class="btn-primary" [disabled]="loading || uploading">
-      {{ isEdit ? '更新課程' : '儲存課程' }}
-    </button>
+    <button (click)="submitForm()" class="btn-primary">{{ isEdit ? '更新產品' : '儲存產品' }}</button>
   </div>
 </div>

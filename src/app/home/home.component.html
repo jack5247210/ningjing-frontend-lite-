@@ -1,179 +1,203 @@
-<!-- 1. Serene Editorial Hero -->
 <section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="hero-eyebrow">SOUTH KAOHSIUNG · PRIVATE AROMATHERAPY STUDIO</span>
+  <!-- Decorative botanical SVG -->
+  <div class="hero-botanical hero-botanical--left" aria-hidden="true">
+    <svg viewBox="0 0 200 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 400 Q80 300 60 200 Q40 100 80 20" stroke="var(--color-sage)" stroke-width="1" opacity="0.3"
+        fill="none" />
+      <ellipse cx="60" cy="180" rx="35" ry="18" fill="var(--color-sage)" opacity="0.12"
+        transform="rotate(-30 60 180)" />
+      <ellipse cx="80" cy="120" rx="28" ry="14" fill="var(--color-sage)" opacity="0.10"
+        transform="rotate(-45 80 120)" />
+      <ellipse cx="70" cy="240" rx="32" ry="16" fill="var(--color-sage)" opacity="0.09"
+        transform="rotate(-20 70 240)" />
+      <circle cx="85" cy="60" r="4" fill="var(--color-gold)" opacity="0.4" />
+      <circle cx="55" cy="300" r="3" fill="var(--color-gold)" opacity="0.3" />
+    </svg>
+  </div>
+
+  <div class="hero-botanical hero-botanical--right" aria-hidden="true">
+    <svg viewBox="0 0 200 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 400 Q120 300 140 200 Q160 100 120 20" stroke="var(--color-secondary)" stroke-width="1"
+        opacity="0.25" fill="none" />
+      <ellipse cx="140" cy="180" rx="35" ry="18" fill="var(--color-secondary)" opacity="0.10"
+        transform="rotate(30 140 180)" />
+      <ellipse cx="120" cy="120" rx="28" ry="14" fill="var(--color-sage)" opacity="0.09"
+        transform="rotate(45 120 120)" />
+      <ellipse cx="130" cy="260" rx="30" ry="15" fill="var(--color-secondary)" opacity="0.08"
+        transform="rotate(20 130 260)" />
+      <circle cx="115" cy="55" r="3.5" fill="var(--color-gold)" opacity="0.35" />
+    </svg>
+  </div>
+
+  <div class="overlay">
+    <div class="content">
+      <div class="hero-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <span class="ornament-icon">✦</span>
+        <span class="ornament-line"></span>
+      </div>
+
       <h1 class="main-quote">寧境</h1>
       <p class="main-quote-sub">愛與療癒心空間</p>
 
       <div class="sub-quotes">
-        <p>香氣氤氳中，讓日常思緒緩慢沉澱</p>
-        <p>溫柔撫觸裡，卸下肩頸與身心的疲憊</p>
-        <p>空靈缽聲間，重拾內在純粹的寧靜呼吸</p>
+        <p>香氣氤氳中，淨化滋養身心</p>
+        <p>緩撫揉按中，褪盡糾結疲憊</p>
+        <p>空靈缽聲中，回歸靜謐心頻</p>
+        <p>意識飄渺間，優雅緩步輕移</p>
       </div>
+
+      <p class="final-quote">合一遇見，內在最純粹的自己</p>
 
       <div class="hero-actions">
-        <a routerLink="/reservation" class="btn-primary">預約靜謐時光</a>
+        <a routerLink="/reservation" class="btn-primary">立即預約療程</a>
         <a routerLink="/store" class="btn-outline">探索芳療課程</a>
-      </div>
-
-      <p class="hero-meta">每日專注接待兩位貴賓・週一至週六 09:00 – 21:00（週四公休）</p>
-    </div>
-
-    <div class="hero-visual">
-      <div class="hero-photo-frame">
-        <img src="/assets/photo1.png" alt="寧境芳療工作室實景空間" />
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          <span>高雄新興區・完全預約制</span>
-        </div>
+        <a routerLink="/about-joyce" class="btn-ghost">認識芳療師 Joyce</a>
       </div>
     </div>
   </div>
+
+  <div class="scroll-hint" aria-hidden="true">
+    <div class="scroll-dot"></div>
+  </div>
 </section>
 
-<!-- 2. Brand Promises (Clean Thin-Line SVGs, Zero Raw Emojis) -->
+<!-- ── Features Strip（統一細線植物 SVG）──────────────────── -->
 <section class="features-strip">
   <div class="container">
     <div class="features-grid">
       <div class="feature-item">
         <div class="feature-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-            <path d="M12 22c4.5-4.5 8-8 8-13a8 8 0 1 0-16 0c0 5 3.5 8.5 8 13z"/>
-            <path d="M12 11v7"/>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
           </svg>
         </div>
         <div class="feature-text">
-          <strong>天然純淨植萃</strong>
-          <span>嚴選肯園芳香樂府與小農植物油</span>
+          <strong>天然植萃調油</strong>
+          <span>肯園與小農精純植物油</span>
         </div>
       </div>
 
-      <div class="feature-item">
-        <div class="feature-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
-          </svg>
-        </div>
-        <div class="feature-text">
-          <strong>10 年專業芳療師</strong>
-          <span>NAHA・EAMT・RYT200 國際認證背景</span>
-        </div>
-      </div>
+      <div class="feature-divider" aria-hidden="true"></div>
 
       <div class="feature-item">
         <div class="feature-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 7v5l3 2"/>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="5" />
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
           </svg>
         </div>
         <div class="feature-text">
-          <strong>每日限額兩位</strong>
-          <span>一人獨享私密空間與客製選香</span>
+          <strong>國際認證芳療師</strong>
+          <span>NAHA・EAMT・RYT200 資歷</span>
         </div>
       </div>
 
+      <div class="feature-divider" aria-hidden="true"></div>
+
       <div class="feature-item">
         <div class="feature-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
           </svg>
         </div>
         <div class="feature-text">
-          <strong>安心宅配與自取</strong>
-          <span>精油商城滿 NT$ 1,000 即享免運贈禮</span>
+          <strong>身心聲音整合</strong>
+          <span>香氣・撫觸・頌缽靜心</span>
+        </div>
+      </div>
+
+      <div class="feature-divider" aria-hidden="true"></div>
+
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
+        </div>
+        <div class="feature-text">
+          <strong>獨立預約制空間</strong>
+          <span>每日限量 2 位專屬獨享</span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 3. Featured Treatments Preview -->
-<section class="home-section" *ngIf="featuredProducts.length > 0">
+<!-- ── Featured Treatments（串接現有療程資料）──────────────── -->
+<section class="home-section section-wrap" *ngIf="featuredProducts.length > 0">
   <div class="container">
-    <div class="section-eyebrow"><span>SIGNATURE RITUALS</span></div>
-    <h2 class="section-title">精選芳療體驗課程</h2>
-    <p class="section-subtitle">依您當日的身心步調現場聞香調油，溫柔展開屬於自己的靜心時刻</p>
+    <div class="section-eyebrow"><span>SIGNATURE TREATMENTS</span></div>
+    <h2 class="section-title">精選芳療療程</h2>
+    <p class="section-subtitle">每次課程皆由芳療師一對一現場選香，為當下的您量身調配植物用油</p>
 
-    <div class="featured-grid">
-      <article class="card featured-card" *ngFor="let item of featuredProducts">
-        <div class="featured-img">
-          <img [src]="item.productImg | imageUrl" [alt]="item.title" loading="lazy" />
-          <span class="tag tag-sage featured-duration">{{ item.duration }} 分鐘</span>
+    <div class="home-treatments-grid">
+      <a *ngFor="let p of featuredProducts" [routerLink]="['/product', p.productId]" class="treatment-card card">
+        <div class="treatment-img-wrap">
+          <img [src]="p.productImg | imageUrl" [alt]="p.title" loading="lazy" />
+          <span class="tag tag-sage duration-badge">{{ p.duration }} 分鐘</span>
         </div>
-        <div class="featured-body">
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.introduce }}</p>
-          <div class="featured-footer">
-            <span class="featured-price">NT$ {{ item.price | number }}</span>
-            <a [routerLink]="['/product', item.productId]" class="btn-ghost">查看課程</a>
+        <div class="treatment-body">
+          <h3>{{ p.title }}</h3>
+          <p class="treatment-intro">{{ p.introduce || '溫柔舒緩累積的身心疲憊，找回內在安定節奏。' }}</p>
+          <div class="treatment-footer">
+            <span class="treatment-price">NT$ {{ p.price | number }}</span>
+            <span class="treatment-more">查看詳情 →</span>
           </div>
         </div>
-      </article>
+      </a>
     </div>
 
-    <div class="section-center-cta">
-      <a routerLink="/store" class="btn-outline">瀏覽全部芳療課程</a>
+    <div class="section-cta">
+      <a routerLink="/store" class="btn-outline">瀏覽全部療程</a>
     </div>
   </div>
 </section>
 
-<!-- 4. Real Studio Space Gallery -->
-<section class="home-section home-section--tinted">
+<!-- ── Studio & Therapist Story（使用現有空間照片）─────────── -->
+<section class="home-story section-wrap">
   <div class="container">
-    <div class="section-eyebrow"><span>THE SANCTUARY</span></div>
-    <h2 class="section-title">一處可以安心卸下疲憊的空間</h2>
-    <p class="section-subtitle">低調隱身於南高雄五福一街，隔絕塵囂、由您自在獨享的溫暖光影</p>
-
-    <div class="gallery-grid">
-      <figure class="gallery-card" *ngFor="let photo of studioGallery">
-        <div class="gallery-img-wrap">
-          <img [src]="photo.src" [alt]="photo.caption" loading="lazy" />
+    <div class="story-grid">
+      <div class="story-media">
+        <img src="/assets/photo1.png" alt="寧境芳療獨立靜謐空間" loading="lazy" class="story-img-main" />
+      </div>
+      <div class="story-content">
+        <span class="story-eyebrow">SOUTH KAOHSIUNG · PRIVATE STUDIO</span>
+        <h2 class="story-title">留一段只屬於自己的靜謐時光</h2>
+        <p class="story-desc">
+          隱身於高雄市新興區靜巷的「寧境」，不追求匆忙翻桌，而是堅持<strong>每日僅接待兩位預約貴賓</strong>。推開門的瞬間，城市喧囂退至門外，溫潤木質香調與柔和光影陪伴您慢慢卸下肩頭重擔。
+        </p>
+        <p class="story-desc">
+          芳療師 Joyce 擁有 10 年以上實務經驗，結合 NAHA 專業芳療、EAMT 孕產護理與 RYT200 瑜珈身體力學背景，以不急不徐的溫柔手技，陪您回到身心最自在的平衡。
+        </p>
+        <div class="story-actions">
+          <a routerLink="/about-joyce" class="btn-primary">認識芳療師 Joyce</a>
+          <a routerLink="/introduction" class="btn-outline">空間導覽與交通</a>
         </div>
-        <figcaption>{{ photo.caption }}</figcaption>
-      </figure>
-    </div>
-
-    <div class="section-center-cta">
-      <a routerLink="/introduction" class="btn-ghost">查看空間導覽與交通位置 →</a>
-    </div>
-  </div>
-</section>
-
-<!-- 5. Meet Joyce Preview -->
-<section class="home-section">
-  <div class="container joyce-split">
-    <div class="joyce-copy">
-      <span class="split-eyebrow">YOUR AROMATHERAPIST</span>
-      <h2>遇見芳療師 Joyce</h2>
-      <p>
-        曾任 AVEDA 芳療師，並持續深耕美國 NAHA 芳療認證、加拿大 EAMT 孕產按摩、頌缽銅鑼聲波共振與 RYT200 瑜珈師資培訓。
-      </p>
-      <p>
-        我們相信，最溫柔的照顧不需匆促。每次體驗前皆會預留現場聞香與對話時間，陪您用最自然的方式找回身體的舒展與安定。
-      </p>
-      <div class="joyce-actions">
-        <a routerLink="/about-joyce" class="btn-outline">認識 Joyce 與完整資歷</a>
-        <a routerLink="/consult" class="btn-ghost">今日選香靈感引導</a>
       </div>
     </div>
-    <div class="joyce-image">
-      <img src="/assets/photo2.png" alt="寧境芳療師 Joyce 工作室空間" loading="lazy" />
-    </div>
   </div>
 </section>
 
-<!-- 6. Gentle Closing Invitation & FAQ Link -->
-<section class="home-cta-band">
-  <div class="container home-cta-inner">
-    <span class="cta-eyebrow">RESERVE YOUR MOMENT</span>
-    <h2>為自己保留一段只聽見呼吸的時光</h2>
-    <p>無須先註冊即可直接預覽 21 天內即時空位；第一次到訪前也可以先看看常見問題。</p>
-    <div class="cta-buttons">
-      <a routerLink="/reservation" class="btn-primary">查看近期可預約時段</a>
-      <a routerLink="/faq" class="btn-outline">首次到訪常見問題 FAQ</a>
+<!-- ── Booking CTA & Quick Trust Bar ──────────────────────── -->
+<section class="home-cta section-wrap">
+  <div class="container">
+    <div class="cta-panel card">
+      <span class="story-eyebrow">PRIVATE APPOINTMENT</span>
+      <h2 class="cta-title">準備好為自己預約一場芳香舒緩了嗎？</h2>
+      <p class="cta-desc">
+        營業時間：週一至週六 09:00 – 20:30（週四公休，採完全預約制）<br>
+        預約前 24 小時以前可免費取消或改期・課程屬身心舒壓保養，非屬醫療行為
+      </p>
+      <div class="cta-buttons">
+        <a routerLink="/reservation" class="btn-primary">立即線上預約</a>
+        <a routerLink="/faq" class="btn-outline">查看常見問題 FAQ</a>
+      </div>
     </div>
   </div>
 </section>

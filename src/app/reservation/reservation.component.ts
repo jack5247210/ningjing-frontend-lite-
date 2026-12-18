@@ -1,15 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AppointmentService, AppointmentRes, TimeSlotAvailability } from '../appointment.service';
-import { Product, ProductService } from '../store/product.service';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { AppointmentService, AppointmentRes, SlotStatus } from '../appointment.service';
+import { ProductService } from '../store/product.service';
 import { OilService, EssentialOil } from '../oil.service';
 import { MemberSidebarComponent } from '../member-sidebar/member-sidebar.component';
+import { RouterLink } from '@angular/router';
 import { DialogService } from '../dialog.service';
-import { BRAND_INFO } from '../constants/brand-info';
-
-const PENDING_BOOKING_KEY = 'ningjing_pending_booking';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-reservation',
@@ -19,83 +19,64 @@ const PENDING_BOOKING_KEY = 'ningjing_pending_booking';
   styleUrls: ['./reservation.component.scss']
 })
 export class ReservationComponent implements OnInit {
-  readonly brand = BRAND_INFO;
-  isLoggedIn = false;
   userId = 0;
 
+  // 日历相关
   currentYear = 0;
   currentMonth = 0;
   daysInMonth: Date[] = [];
   availabilityMap: Map<string, number> = new Map();
-  holidays: Map<string, string> = new Map();
+  holidays: Map<string, string> = new Map();   // 日期 → 原因
 
   selectedDate = '';
   loading = false;
-  loadingSlots = false;
   error = '';
 
-  products: Product[] = [];
+  products: any[] = [];
   selectedProductId = 0;
   selectedTime = '';
-  slots: TimeSlotAvailability[] = [
-    { value: '09:00', label: '上午 09:00 – 11:00', available: true, reason: '請先選擇日期' },
-    { value: '14:00', label: '下午 14:00 – 16:00', available: true, reason: '請先選擇日期' },
-    { value: '16:00', label: '下午 16:00 – 18:00', available: true, reason: '請先選擇日期' },
-    { value: '18:30', label: '晚間 18:30 – 20:30', available: true, reason: '請先選擇日期' }
+  timeOptions: SlotStatus[] = [
+    { value: '09:00', label: '上午 09:00 – 11:00', available: true },
+    { value: '14:00', label: '下午 14:00 – 16:00', available: true },
+    { value: '16:00', label: '下午 16:00 – 18:00', available: true },
+    { value: '18:30', label: '晚間 18:30 – 20:00', available: true }
   ];
+  loadingSlots = false;
 
   oils: EssentialOil[] = [];
   selectedOilId: number | null = null;
-
-  // Pre-session comfort questionnaire
-  contactPhone = '';
-  isFirstVisit = true;
-  pressurePreference = '現場討論調整';
-  aromaPreference = '現場直覺選香／盲抽';
   healthNotes = '';
-  healthConsentAccepted = false;
-  policyAccepted = false;
+  policyAgreed = false;
 
-  readonly pressureOptions = ['輕柔舒緩', '適中平衡', '深層釋放', '現場討論調整'];
-  readonly aromaOptions = ['現場直覺選香／盲抽', '花香柔和', '木質沉靜', '柑橘清新', '草本舒爽'];
-
+  // 我的预约
   appointments: AppointmentRes[] = [];
 
   constructor(
     private appointmentService: AppointmentService,
     private router: Router,
-    private route: ActivatedRoute,
     private productService: ProductService,
     private oilService: OilService,
+    private http: HttpClient,
     private dialogService: DialogService
   ) {}
 
   ngOnInit(): void {
-    const token = localStorage.getItem('token');
     const userIdStr = localStorage.getItem('userId');
-    this.isLoggedIn = !!(token && userIdStr);
-    if (this.isLoggedIn && userIdStr) {
-      this.userId = parseInt(userIdStr, 10);
+    if (!userIdStr) {
+      this.router.navigateByUrl('/login');
+      return;
     }
+    this.userId = parseInt(userIdStr, 10);
 
     const now = new Date();
     this.currentYear = now.getFullYear();
     this.currentMonth = now.getMonth();
 
-    const queryProductId = Number(this.route.snapshot.queryParamMap.get('productId'));
-    this.restorePendingBooking();
-
     this.generateCalendar();
-    this.loadProducts(queryProductId || this.selectedProductId);
+    this.loadProducts();
     this.loadOils();
     this.loadHolidays();
-    if (this.isLoggedIn) {
-      this.loadMyAppointments();
-    }
-  }
-
-  get selectedProduct(): Product | undefined {
-    return this.products.find(p => p.productId === Number(this.selectedProductId));
+    this.loadMyAppointments();
   }
 
   formatYMD(date: Date): string {
@@ -112,29 +93,23 @@ export class ReservationComponent implements OnInit {
            date.getDate() === today.getDate();
   }
 
-  isOutOfRange(date: Date): boolean {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const maxDate = new Date(today);
-    maxDate.setDate(today.getDate() + 21);
-    return date <= today || date > maxDate;
-  }
-
   isDateAvailable(date: Date): boolean {
     const ymd = this.formatYMD(date);
     if (this.holidays.has(ymd)) return false;
     if (date.getDay() === 4) return false;
-    if (this.isOutOfRange(date)) return false;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const maxDate = new Date();
+    maxDate.setDate(today.getDate() + 21);
+
+    if (date <= today || date > maxDate) return false;
     return (this.availabilityMap.get(ymd) ?? 2) > 0;
   }
 
-  getRemainingSlots(date: Date): number {
-    return this.availabilityMap.get(this.formatYMD(date)) ?? 2;
-  }
-
-  selectDate(date: Date): void {
+  selectDate(date: Date) {
     if (!this.isDateAvailable(date)) {
-      this.dialogService.alert('此日期已額滿、公休或不在可預約區間（開放明日～未來 21 天）');
+      this.dialogService.alert('此日期已額滿、公休或不可預約');
       return;
     }
     this.selectedDate = this.formatYMD(date);
@@ -143,11 +118,11 @@ export class ReservationComponent implements OnInit {
     this.loadSlotsForDate(this.selectedDate);
   }
 
-  loadSlotsForDate(ymd: string): void {
+  loadSlotsForDate(dateStr: string) {
     this.loadingSlots = true;
-    this.appointmentService.getSlots(ymd).subscribe({
-      next: (data) => {
-        this.slots = data;
+    this.appointmentService.getSlots(dateStr).subscribe({
+      next: (slots) => {
+        this.timeOptions = slots;
         this.loadingSlots = false;
       },
       error: () => {
@@ -156,23 +131,25 @@ export class ReservationComponent implements OnInit {
     });
   }
 
-  chooseTimeSlot(slot: TimeSlotAvailability): void {
+  selectSlot(slot: SlotStatus) {
     if (!slot.available) return;
     this.selectedTime = slot.value;
     this.error = '';
   }
 
-  generateCalendar(): void {
+  generateCalendar() {
     const firstDayOfMonth = new Date(this.currentYear, this.currentMonth, 1);
     const startDayOfWeek = firstDayOfMonth.getDay();
+    const daysInPrevMonth = startDayOfWeek;
     const daysInCurrentMonth = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
     const totalDays = 42;
 
     this.daysInMonth = [];
     const prevMonthDate = new Date(this.currentYear, this.currentMonth, 0);
     const prevMonthDays = prevMonthDate.getDate();
-    for (let i = startDayOfWeek - 1; i >= 0; i--) {
-      this.daysInMonth.push(new Date(this.currentYear, this.currentMonth - 1, prevMonthDays - i));
+    for (let i = daysInPrevMonth - 1; i >= 0; i--) {
+      const d = new Date(this.currentYear, this.currentMonth - 1, prevMonthDays - i);
+      this.daysInMonth.push(d);
     }
     for (let i = 1; i <= daysInCurrentMonth; i++) {
       this.daysInMonth.push(new Date(this.currentYear, this.currentMonth, i));
@@ -184,197 +161,130 @@ export class ReservationComponent implements OnInit {
     this.loadAvailability();
   }
 
-  loadAvailability(): void {
+  loadAvailability() {
     const startDate = this.daysInMonth[0];
     const endDate = this.daysInMonth[this.daysInMonth.length - 1];
     this.appointmentService.getAvailability(this.formatYMD(startDate), this.formatYMD(endDate)).subscribe({
-      next: (data) => {
-        this.availabilityMap = new Map(Object.entries(data));
-      },
-      error: () => {}
+      next: (data) => { this.availabilityMap = new Map(Object.entries(data)); },
+      error: (err) => console.error('載入日曆失敗', err)
     });
   }
 
-  loadMyAppointments(): void {
-    this.appointmentService.getMyAppointments().subscribe({
-      next: (data) => (this.appointments = data),
-      error: () => {}
+  loadMyAppointments() {
+    this.appointmentService.getByUser(this.userId).subscribe({
+      next: (data) => this.appointments = data,
+      error: (err) => console.error('載入預約失敗', err)
     });
   }
 
-  loadProducts(preferredProductId?: number): void {
-    this.productService.getProducts(false).subscribe({
-      next: (data) => {
+  loadProducts() {
+    this.productService.getProducts().subscribe({
+      next: (data: any) => {
         this.products = data;
-        if (preferredProductId && data.some(p => p.productId === preferredProductId)) {
-          this.selectedProductId = preferredProductId;
-        } else if (data.length > 0 && !this.selectedProductId) {
-          this.selectedProductId = data[0].productId;
-        }
+        if (data.length > 0) this.selectedProductId = data[0].productId;
       },
-      error: () => {}
+      error: (err) => console.error('載入產品失敗', err)
     });
   }
 
-  loadOils(): void {
+  loadOils() {
     this.oilService.getOils().subscribe({
-      next: (data) => (this.oils = data),
-      error: () => {}
+      next: (data) => this.oils = data,
+      error: (err) => console.error('載入精油失敗', err)
     });
   }
 
-  loadHolidays(): void {
-    this.appointmentService.getHolidays().subscribe({
+  loadHolidays() {
+    this.http.get<any[]>(`${environment.apiBaseUrl}/api/holidays`).subscribe({
       next: (data) => {
         this.holidays = new Map<string, string>();
-        data.forEach(h => this.holidays.set(h.holidayDate, h.description || '公休'));
+        data.forEach(h => {
+          this.holidays.set(h.holidayDate, h.description || '公休');
+        });
+        this.generateCalendar();
       },
-      error: () => {}
+      error: (err) => console.error('載入公休日失敗', err)
     });
   }
 
-  prevMonth(): void {
+  prevMonth() {
     if (this.currentMonth === 0) { this.currentYear--; this.currentMonth = 11; }
     else { this.currentMonth--; }
     this.generateCalendar();
   }
 
-  nextMonth(): void {
+  nextMonth() {
     if (this.currentMonth === 11) { this.currentYear++; this.currentMonth = 0; }
     else { this.currentMonth++; }
     this.generateCalendar();
   }
 
-  goToToday(): void {
+  goToToday() {
     const today = new Date();
     this.currentYear = today.getFullYear();
     this.currentMonth = today.getMonth();
     this.generateCalendar();
   }
 
-  submitAppointment(): void {
-    this.error = '';
-
+  submitAppointment() {
     if (!this.selectedDate || !this.selectedTime || !this.selectedProductId) {
-      this.error = '請先選擇預約日期、可預約時段與芳療課程';
+      this.dialogService.alert('請選擇預約日期、時段與療程');
+      return;
+    }
+    if (!this.policyAgreed) {
+      this.dialogService.alert('請先勾選同意 24 小時前取消政策與芳療服務注意事項');
       return;
     }
 
-    if (this.contactPhone && !/^09\d{8}$/.test(this.contactPhone.trim())) {
-      this.error = '聯絡手機格式不正確（請輸入 09 開頭共 10 碼，或留空）';
-      return;
-    }
+    const selectedProduct = this.products.find(p => Number(p.productId) === Number(this.selectedProductId));
+    const summary = `請確認您的預約資訊：\n\n日期：${this.selectedDate}\n時段：${this.selectedTime}\n療程：${selectedProduct?.title || ''}\n\n（預約前 24 小時以前可免費取消或改期）`;
 
-    if (this.healthNotes.trim() && !this.healthConsentAccepted) {
-      this.error = '填寫身心狀態與注意事項備註時，請勾選同意芳療師課前檢視該資訊';
-      return;
-    }
+    this.dialogService.confirm(summary, '確認送出預約').subscribe(confirmed => {
+      if (!confirmed) return;
 
-    if (!this.policyAccepted) {
-      this.error = '請先閱讀並勾選同意預約須知與 24 小時前改期規範';
-      return;
-    }
-
-    if (!this.isLoggedIn) {
-      this.savePendingBooking();
-      this.dialogService.alert('您的日期與課程已暫存！請先登入或快速註冊會員，登入後將自動帶回繼續送出預約。');
-      this.router.navigate(['/login'], { queryParams: { returnUrl: '/reservation' } });
-      return;
-    }
-
-    this.loading = true;
-    const appointmentTime = `${this.selectedDate}T${this.selectedTime}:00`;
-    this.appointmentService.create({
-      appointmentTime,
-      productId: Number(this.selectedProductId),
-      oilId: this.selectedOilId ? Number(this.selectedOilId) : null,
-      contactPhone: this.contactPhone.trim() || undefined,
-      isFirstVisit: this.isFirstVisit,
-      pressurePreference: this.pressurePreference,
-      aromaPreference: this.aromaPreference,
-      healthNotes: this.healthNotes.trim() || undefined,
-      healthConsentAccepted: this.healthConsentAccepted
-    }).subscribe({
-      next: () => {
-        this.loading = false;
-        sessionStorage.removeItem(PENDING_BOOKING_KEY);
-        this.dialogService.alert('預約申請已送出！待芳療師確認後即完成預約，建議至會員中心綁定官方 LINE 接收即時提醒。');
-        this.selectedDate = '';
-        this.selectedTime = '';
-        this.selectedOilId = null;
-        this.healthNotes = '';
-        this.healthConsentAccepted = false;
-        this.loadMyAppointments();
-        this.loadAvailability();
-      },
-      error: (err) => {
-        this.loading = false;
-        this.error = err.error?.message || '預約失敗，請重新確認時段狀態';
-      }
+      this.loading = true;
+      this.error = '';
+      const appointmentTime = `${this.selectedDate}T${this.selectedTime}:00`;
+      this.appointmentService.create({
+        userId: this.userId,
+        appointmentTime: appointmentTime,
+        productId: Number(this.selectedProductId),
+        oilId: this.selectedOilId,
+        healthNotes: this.healthNotes.trim() || undefined
+      }).subscribe({
+        next: () => {
+          this.loading = false;
+          this.dialogService.alert('預約申請已送出！系統已寄發 Email 通知，芳療師確認後將再次通知您。');
+          this.selectedDate = '';
+          this.selectedTime = '';
+          this.selectedOilId = null;
+          this.healthNotes = '';
+          this.policyAgreed = false;
+          this.loadMyAppointments();
+          this.loadAvailability();
+        },
+        error: (err) => {
+          this.loading = false;
+          this.error = err.error?.message || '預約失敗，請稍後再試';
+        }
+      });
     });
   }
 
-  cancelAppointment(appointmentId: number): void {
-    this.dialogService.confirm('確定要取消此預約嗎？').subscribe(result => {
+  cancelAppointment(appointmentId: number) {
+    this.dialogService.confirm('確定要取消此預約嗎？（距離預約時間 24 小時內需聯繫官方 LINE 協助）').subscribe(result => {
       if (result) {
-        this.appointmentService.cancel(appointmentId).subscribe({
+        this.appointmentService.cancel(appointmentId, this.userId).subscribe({
           next: () => {
-            this.dialogService.alert('已取消預約');
+            this.dialogService.alert('已取消預約，通知信已寄送至您的信箱');
             this.loadMyAppointments();
             this.loadAvailability();
-            if (this.selectedDate) {
-              this.loadSlotsForDate(this.selectedDate);
-            }
           },
           error: (err) => {
-            this.dialogService.alert(err?.error?.message || '取消預約失敗');
+            this.dialogService.alert(err.error?.message || '取消預約失敗，請聯繫官方 LINE 協助');
           }
         });
       }
     });
-  }
-
-  private savePendingBooking(): void {
-    try {
-      sessionStorage.setItem(PENDING_BOOKING_KEY, JSON.stringify({
-        selectedDate: this.selectedDate,
-        selectedTime: this.selectedTime,
-        selectedProductId: this.selectedProductId,
-        selectedOilId: this.selectedOilId,
-        contactPhone: this.contactPhone,
-        isFirstVisit: this.isFirstVisit,
-        pressurePreference: this.pressurePreference,
-        aromaPreference: this.aromaPreference,
-        healthNotes: this.healthNotes,
-        healthConsentAccepted: this.healthConsentAccepted,
-        policyAccepted: this.policyAccepted
-      }));
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  private restorePendingBooking(): void {
-    const raw = sessionStorage.getItem(PENDING_BOOKING_KEY);
-    if (!raw) return;
-    try {
-      const saved = JSON.parse(raw);
-      if (saved.selectedProductId) this.selectedProductId = Number(saved.selectedProductId);
-      if (saved.selectedOilId) this.selectedOilId = Number(saved.selectedOilId);
-      if (saved.contactPhone) this.contactPhone = saved.contactPhone;
-      if (typeof saved.isFirstVisit === 'boolean') this.isFirstVisit = saved.isFirstVisit;
-      if (saved.pressurePreference) this.pressurePreference = saved.pressurePreference;
-      if (saved.aromaPreference) this.aromaPreference = saved.aromaPreference;
-      if (saved.healthNotes) this.healthNotes = saved.healthNotes;
-      if (typeof saved.healthConsentAccepted === 'boolean') this.healthConsentAccepted = saved.healthConsentAccepted;
-      if (typeof saved.policyAccepted === 'boolean') this.policyAccepted = saved.policyAccepted;
-      if (saved.selectedDate) {
-        this.selectedDate = saved.selectedDate;
-        this.selectedTime = saved.selectedTime || '';
-        this.loadSlotsForDate(this.selectedDate);
-      }
-    } catch {
-      sessionStorage.removeItem(PENDING_BOOKING_KEY);
-    }
   }
 }

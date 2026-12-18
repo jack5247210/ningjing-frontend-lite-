@@ -1,21 +1,28 @@
 <div class="oil-detail-container">
+  <!-- 加载状态 -->
   <div *ngIf="loading" class="loading-state">
     <div class="spinner"></div>
     <p>載入精油資訊中...</p>
   </div>
 
+  <!-- 商品不存在 -->
   <div *ngIf="!loading && !oil" class="not-found-state">
-    <h3>找不到此精油商品</h3>
-    <a routerLink="/oil-shop" class="btn-ghost" style="margin-top: 12px;">返回精油商城</a>
+    <span>😔</span>
+    <h3>找不到此精油</h3>
+    <a routerLink="/oil-shop">返回商城</a>
   </div>
 
+  <!-- 主要内容 -->
   <div *ngIf="!loading && oil" class="product-main">
+    <!-- 左侧图片区 -->
     <div class="product-gallery">
       <div class="main-image">
         <img [src]="oil.oilImg | imageUrl" [alt]="oil.name">
       </div>
+      <!-- 未来可扩展缩略图列表 -->
     </div>
 
+    <!-- 右侧信息区 -->
     <div class="product-info">
       <nav class="breadcrumb">
         <a routerLink="/oil-shop">精選精油</a>
@@ -32,53 +39,62 @@
       </div>
 
       <div class="stock-info" [class.low-stock]="oil.stock < 5">
-        <span>庫存 {{ oil.stock }} 件</span>
+        <span class="stock-icon">📦</span>
+        庫存 {{ oil.stock }} 件
         <span *ngIf="oil.stock < 5" class="low-stock-label">（少量現貨）</span>
       </div>
 
+      <!-- 购买区 -->
       <div class="purchase-section">
         <div class="quantity-selector">
-          <button type="button" (click)="quantity = quantity - 1" [disabled]="quantity <= 1">−</button>
+          <button (click)="quantity = quantity - 1" [disabled]="quantity <= 1">−</button>
           <input type="number" [(ngModel)]="quantity" min="1" [max]="oil.stock" readonly>
-          <button type="button" (click)="quantity = quantity + 1" [disabled]="quantity >= oil.stock">+</button>
+          <button (click)="quantity = quantity + 1" [disabled]="quantity >= oil.stock">+</button>
         </div>
 
         <button
-          type="button"
           class="add-to-cart-btn"
           (click)="addToCart()"
-          [disabled]="oil.stock === 0">
-          {{ oil.stock > 0 ? '加入購物車' : '暫時缺貨' }}
+          [disabled]="oil.stock === 0"
+        >
+          {{ oil.stock > 0 ? '🛒 加入購物車' : '暫時缺貨' }}
         </button>
       </div>
 
+      <!-- 商品描述 -->
       <div class="product-description">
         <h4>產品詳情</h4>
-        <div class="prose" [innerHTML]="oil.description"></div>
+        <p *ngIf="$any(oil).botanicalName || $any(oil).origin" style="font-size:0.86rem;color:var(--color-text-light);margin-bottom:10px;">
+          <span *ngIf="$any(oil).botanicalName">植物學名：<em>{{ $any(oil).botanicalName }}</em></span>
+          <span *ngIf="$any(oil).botanicalName && $any(oil).origin"> ｜ </span>
+          <span *ngIf="$any(oil).origin">產地：{{ $any(oil).origin }}</span>
+        </p>
+        <p [innerHTML]="oil.description"></p>
       </div>
 
+      <!-- 精油安全與使用須知 -->
+      <div style="margin:20px 0;padding:16px 18px;background:var(--color-base);border:1px solid var(--color-border);border-radius:12px;font-size:0.85rem;line-height:1.75;">
+        <strong style="display:block;color:var(--color-primary);font-family:var(--font-serif);margin-bottom:6px;">安全使用須知與禁忌</strong>
+        <p style="margin:0;color:var(--color-text);">
+          {{ $any(oil).precautions || '純精油請勿直接未稀釋大面積塗抹於肌膚，建議依 1%–3% 比例搭配植物基底油稀釋或用於空間擴香；孕婦、嬰幼兒、蠶豆症患者及敏弱肌膚使用前請先諮詢專業芳療師。柑橘類精油塗抹後請避免 12 小時內日曬。本產品為日常芳香保養品，非藥品亦不具醫療效能。' }}
+        </p>
+      </div>
+
+      <!-- 額外資訊 -->
       <div class="extra-info">
         <div class="info-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 22c4-4 8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 4 9 8 13z"/>
-          </svg>
-          <span>嚴選純淨天然植物精油</span>
+          <span>純淨植萃嚴選精油</span>
         </div>
         <div class="info-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
-          </svg>
-          <span>滿 NT$ 1,000 免運並贈舒眠滾珠瓶 5ml；滿 NT$ 2,000 再折 NT$ 200</span>
+          <span>貨到付款 / 來店取貨</span>
         </div>
         <div class="info-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-          <span>純精油請稀釋後使用或用於擴香，非屬藥品亦不具醫療效能</span>
+          <span>開封後恕不退換（消保法例外）</span>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- 侧边栏购物车 -->
 <app-oil-cart-order *ngIf="isLoggedIn"></app-oil-cart-order>

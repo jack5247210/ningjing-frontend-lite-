@@ -3,20 +3,19 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+
 export interface Product {
   productId: number;
   title: string;
-  description: string;
-  introduce: string;
+  description: string;   // 詳細介紹
+  introduce: string;     // 簡短介紹
   duration: number;
   price: number;
   productImg: string;
   isVisible?: boolean;
-  category?: string;
-  suitableFor?: string;
-  aromaNotes?: string;
-  steps?: string;
-  precautions?: string;
+  suitableFor?: string;  // 適合對象
+  ingredients?: string;  // 使用精油與基底油成分
+  precautions?: string;  // 注意事項與禁忌
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +24,7 @@ export class ProductService {
 
   constructor(private http: HttpClient) {}
 
+  // 取得產品列表，admin=true 時包含隱藏的產品
   getProducts(admin: boolean = false): Observable<Product[]> {
     const params = new HttpParams().set('admin', admin.toString());
     return this.http.get<Product[]>(this.apiUrl, { params });
@@ -51,8 +51,8 @@ export class ProductService {
   }
 
   uploadImage(file: File): Observable<{ url: string }> {
-    const formData = new FormData();
-    formData.append('file', file);
-    return this.http.post<{ url: string }>(`${this.apiUrl}/upload-image`, formData);
-  }
+  const formData = new FormData();
+  formData.append('file', file);
+  return this.http.post<{ url: string }>(`${this.apiUrl}/upload-image`, formData);
+}
 }

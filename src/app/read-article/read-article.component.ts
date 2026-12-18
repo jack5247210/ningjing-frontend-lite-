@@ -16,10 +16,10 @@ import { DialogService } from '../dialog.service';
 })
 export class ReadArticleComponent implements OnInit {
   article: any = null;
-  articleImages: string[] = [];
   comments: CommentRes[] = [];
-  newComment = '';
-  isLoggedIn = false;
+  newComment: string = '';
+  isLoggedIn: boolean = false;
+  safeContent: string = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -29,8 +29,11 @@ export class ReadArticleComponent implements OnInit {
     private dialogService: DialogService
   ) {}
 
-  ngOnInit(): void {
-    this.isLoggedIn = !!localStorage.getItem('token');
+  ngOnInit() {
+    // 檢查登入狀態
+    const token = localStorage.getItem('token');
+    this.isLoggedIn = !!token;
+
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
       this.loadArticle(id);
@@ -38,24 +41,21 @@ export class ReadArticleComponent implements OnInit {
     }
   }
 
-  loadArticle(id: number): void {
+  loadArticle(id: number) {
     this.articleService.getArticleById(id).subscribe({
       next: (data) => {
         this.article = data;
-        this.articleImages = data?.articleImg
-          ? String(data.articleImg).split(',').map((s: string) => s.trim()).filter(Boolean)
-          : [];
+        // 交由 Angular 內建 DomSanitizer 自動過濾潛在 XSS 腳本
+        this.safeContent = data.content || '';
       },
-      error: () => {
-        this.article = null;
-      }
+      error: (err) => console.error('讀取文章失敗', err)
     });
   }
 
-  loadComments(articleId: number): void {
+  loadComments(articleId: number) {
     this.commentService.getCommentsByArticle(articleId).subscribe({
       next: (data) => (this.comments = data),
-      error: () => {}
+      error: (err) => console.error('讀取評論失敗', err)
     });
   }
 
@@ -75,7 +75,25 @@ export class ReadArticleComponent implements OnInit {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
     const hue = Math.abs(hash) % 360;
-    return `hsl(${hue}, 26%, 72%)`;
+    return `hsl(${hue}, 30%, 75%)`;
+  }
+
+  formatTime(dateStr: string): string {
+    if (!dateStr) return '—';
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return '—';
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const diffHour = Math.floor(diffMin / 60);
+    const diffDay = Math.floor(diffHour / 24);
+
+    if (diffSec < 60) return '剛剛';
+    if (diffMin < 60) return `${diffMin} 分鐘前`;
+    if (diffHour < 24) return `${diffHour} 小時前`;
+    if (diffDay < 7) return `${diffDay} 天前`;
+    return date.toLocaleDateString('zh-TW');
   }
 
   autoResize(event: Event): void {
@@ -84,28 +102,28 @@ export class ReadArticleComponent implements OnInit {
     textarea.style.height = textarea.scrollHeight + 'px';
   }
 
-  submitComment(): void {
+  submitComment() {
     if (!this.newComment.trim()) return;
 
     if (!this.isLoggedIn) {
       this.dialogService.alert('請先登入再留言');
-      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      this.router.navigateByUrl('/login');
       return;
     }
 
+    const userId = localStorage.getItem('userId');
     const commentReq: CommentReq = {
       articleId: this.article.articleId,
-      content: this.newComment.trim()
+      userId: Number(userId),
+      content: this.newComment
     };
 
     this.commentService.addComment(commentReq).subscribe({
-      next: (created) => {
-        this.comments.unshift(created);
+      next: (newComment) => {
+        this.comments.unshift(newComment);
         this.newComment = '';
       },
-      error: (err) => {
-        this.dialogService.alert(err?.error?.message || '發表留言失敗，請稍後再試');
-      }
+      error: (err) => console.error('發表評論失敗', err)
     });
   }
 }

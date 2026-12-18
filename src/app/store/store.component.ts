@@ -1,19 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Product, ProductService } from './product.service';
-import { RouterLink } from '@angular/router';
-import { ImageUrlPipe } from '../pipes/image-url.pipe';
-
+import { ProductService } from './../store/product.service';
+import { RouterLink } from '@angular/router';   // 加入這行
+import { ImageUrlPipe } from '../pipes/image-url.pipe';   // 确保路径正确
 @Component({
   selector: 'app-store',
   standalone: true,
-  imports: [CommonModule, RouterLink, ImageUrlPipe],
+  imports: [CommonModule, RouterLink, ImageUrlPipe],  // 需要 CommonModule 來使用 *ngFor
   templateUrl: './store.component.html',
   styleUrls: ['./store.component.scss']
 })
 export class StoreComponent implements OnInit {
-  products: Product[] = [];
-  selectedCategory: string | null = null;
+  products: any[] = [];   // 存放所有產品
   loading = false;
   error = '';
 
@@ -23,32 +21,16 @@ export class StoreComponent implements OnInit {
     this.loadProducts();
   }
 
-  get categories(): string[] {
-    const set = new Set<string>();
-    this.products.forEach(p => {
-      if (p.category && p.category.trim()) {
-        set.add(p.category.trim());
-      }
-    });
-    return Array.from(set);
-  }
-
-  get filteredProducts(): Product[] {
-    if (!this.selectedCategory) {
-      return this.products;
-    }
-    return this.products.filter(p => p.category?.trim() === this.selectedCategory);
-  }
-
-  loadProducts(): void {
+  loadProducts() {
     this.loading = true;
     this.productService.getProducts(false).subscribe({
-      next: (data: Product[]) => {
+      next: (data: any) => {
         this.products = data;
         this.loading = false;
       },
-      error: () => {
-        this.error = '暫時無法載入課程資訊，請稍後再試';
+      error: (err) => {
+        console.error('載入產品失敗', err);
+        this.error = '載入產品失敗，請稍後再試';
         this.loading = false;
       }
     });

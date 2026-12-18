@@ -20,7 +20,7 @@
           </div>
           <div class="form-group">
             <label>新密碼</label>
-            <input class="form-input" type="password" [(ngModel)]="newPassword" placeholder="請設定至少 8 位的新密碼" />
+            <input class="form-input" type="password" [(ngModel)]="newPassword" placeholder="請設定至少 8 位含英數的新密碼" />
           </div>
           <div class="form-group">
             <label>確認新密碼</label>
@@ -37,9 +37,9 @@
       </section>
 
       <section class="content-card">
-        <h3 class="card-title">LINE 預約提醒（一次性安全綁定）</h3>
+        <h3 class="card-title">LINE 預約提醒</h3>
         <div *ngIf="!lineBound" class="line-binding-box">
-          <p class="desc">綁定寧境官方 LINE 後，系統將於預約確認及體驗前一日自動發送溫馨提醒。為保障個人隱私，全面採用 5 分鐘一次性驗證碼綁定。</p>
+          <p class="desc">綁定 LINE 帳號後，系統將於預約前一日自動發送提醒通知，陪伴您的療癒時光。</p>
           <div class="qrcode-layout">
             <div class="qrcode-wrapper">
               <img src="/assets/ningjingQrcode.png" alt="寧境芳療 LINE 官方帳號 QR Code" />
@@ -47,25 +47,18 @@
             <div class="steps-box">
               <h4 class="step-title">安全綁定三步驟：</h4>
               <ol class="step-list">
-                <li>
-                  掃描左方 QR Code 或加入官方 LINE：
-                  <a [href]="brand.lineUrl" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); text-decoration: underline;">
-                    {{ brand.lineId }}
-                  </a>
-                </li>
-                <li>點擊下方按鈕取得「6 位數一次性綁定碼」，並於 5 分鐘內將驗證碼傳送至寧境 LINE 對話框。</li>
-                <li>系統於 LINE 回覆綁定成功後，點擊「重新檢查狀態」即可生效。</li>
+                <li>掃描左方 QR Code 或搜尋 &#64;544djezl 加入寧境官方 LINE。</li>
+                <li>點擊下方「產生 6 碼驗證碼」，並於 5 分鐘內將該 6 位數字傳送至 LINE 對話框。</li>
+                <li>收到 LINE 綁定成功訊息後，點擊「重新檢查綁定狀態」。</li>
               </ol>
-
-              <div *ngIf="lineBindCode" style="margin-top: 16px; padding: 14px 18px; border-radius: var(--radius-sm); background: var(--color-sage-tint); border: 1px solid rgba(125, 142, 104, 0.28);">
-                <div style="font-size: 0.78rem; color: var(--color-text-light); margin-bottom: 4px;">您的一次性 LINE 綁定碼（5 分鐘內有效）</div>
-                <div style="font-family: var(--font-serif); font-size: 1.7rem; letter-spacing: 0.28em; color: var(--color-primary); font-weight: 500;">{{ lineBindCode }}</div>
+              <div *ngIf="lineBindCode" style="margin-top:12px;padding:10px 14px;background:rgba(138,154,91,0.12);border-radius:8px;font-size:1.1rem;letter-spacing:0.2em;font-weight:600;color:#5D3A2E;">
+                綁定驗證碼：{{ lineBindCode }} <span style="font-size:0.8rem;font-weight:400;letter-spacing:0;">（5 分鐘內有效）</span>
               </div>
             </div>
           </div>
-          <div class="action-row" style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <button class="btn-primary" (click)="generateLineBindCode()" [disabled]="generatingCode">
-              {{ generatingCode ? '產生中...' : (lineBindCode ? '重新產生綁定碼' : '產生 LINE 綁定碼') }}
+          <div class="action-row" style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-primary" (click)="generateLineBindCode()" [disabled]="generatingLineCode">
+              {{ generatingLineCode ? '產生中...' : '產生 6 碼驗證碼' }}
             </button>
             <button class="btn-outline text-btn" (click)="checkLineBinding()">重新檢查綁定狀態</button>
           </div>
@@ -77,23 +70,20 @@
       </section>
 
       <section class="content-card disabled-overflow">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-          <h3 class="card-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">預約紀錄</h3>
-          <a routerLink="/reservation" class="btn-ghost">預約新時段</a>
-        </div>
+        <h3 class="card-title">預約紀錄</h3>
         <div *ngIf="loadingAppointments" class="state-container">
           <div class="loading-text">預約紀錄載入中...</div>
         </div>
         <div *ngIf="!loadingAppointments && appointments.length === 0" class="state-container">
           <div class="empty-text">目前尚無預約紀錄</div>
         </div>
-
+        
         <div class="apt-list" *ngIf="!loadingAppointments && appointments.length > 0">
           <div *ngFor="let apt of appointments" class="apt-item">
             <div class="apt-info">
               <div class="apt-header">
                 <strong class="apt-name">{{ apt.productName }}</strong>
-                <span class="apt-status"
+                <span class="apt-status" 
                       [class.confirmed]="apt.status==='confirmed'"
                       [class.pending]="apt.status==='pending'"
                       [class.cancelled]="apt.status==='cancelled'">

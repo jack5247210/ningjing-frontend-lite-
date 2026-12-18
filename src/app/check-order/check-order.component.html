@@ -22,16 +22,18 @@
           </thead>
           <tbody>
             <tr *ngFor="let item of cartItems">
-              <td><span class="item-name">{{ item.name }}</span></td>
-              <td class="price">NT$ {{ item.price | number }}</td>
+              <td>
+                <span class="item-name">{{ item.name }}</span>
+              </td>
+              <td class="price">NT$ {{ item.price }}</td>
               <td>
                 <div class="quantity-control">
-                  <button type="button" (click)="updateQuantity(item.oilId, item.quantity - 1)" [disabled]="item.quantity <= 1">−</button>
+                  <button (click)="updateQuantity(item.oilId, item.quantity - 1)" [disabled]="item.quantity <= 1">−</button>
                   <input type="number" [(ngModel)]="item.quantity" (change)="onQuantityChange()" min="1" />
-                  <button type="button" (click)="updateQuantity(item.oilId, item.quantity + 1)">+</button>
+                  <button (click)="updateQuantity(item.oilId, item.quantity + 1)">+</button>
                 </div>
               </td>
-              <td class="subtotal">NT$ {{ (item.price * item.quantity) | number }}</td>
+              <td class="subtotal">NT$ {{ item.price * item.quantity }}</td>
             </tr>
           </tbody>
         </table>
@@ -42,87 +44,81 @@
         <div class="summary-content">
           <div class="summary-row">
             <span class="summary-label">商品總額</span>
-            <span class="summary-value">NT$ {{ totalAmount | number }}</span>
-          </div>
-          <div class="summary-row">
-            <span class="summary-label">運費（滿 NT$ {{ brand.shipping.freeThreshold }} 免運）</span>
-            <span class="summary-value">{{ shippingFee === 0 ? '免運費' : 'NT$ ' + shippingFee }}</span>
+            <span class="summary-value">NT$ {{ totalAmount }}</span>
           </div>
           <div class="summary-row discount" *ngIf="discount > 0">
-            <span class="summary-label">滿額折抵（滿 NT$ {{ brand.shipping.discountThreshold }} 折 {{ brand.shipping.discountAmount }}）</span>
-            <span class="summary-value">- NT$ {{ discount | number }}</span>
+            <span class="summary-label">活動折扣</span>
+            <span class="summary-value">- NT$ {{ discount }}</span>
           </div>
           <div class="summary-row total">
-            <span class="summary-label">應付總額</span>
-            <span class="summary-value total-value">NT$ {{ finalAmount | number }}</span>
+            <span class="summary-label">應付餘額</span>
+            <span class="summary-value total-value">NT$ {{ finalAmount }}</span>
           </div>
           <div *ngIf="giftMessage" class="gift-message">
-            <span class="gift-label">滿額贈禮：</span>
+            <span class="gift-label">專屬心意：</span>
             <span>{{ giftMessage }}</span>
           </div>
         </div>
       </section>
 
       <section class="checkout-card form-card">
-        <h3 class="card-title">取貨與配送方式</h3>
+        <h3 class="card-title">配送方式</h3>
         <div class="radio-group">
           <label class="radio-option">
-            <input type="radio" name="deliveryMethod" value="pickup" [(ngModel)]="deliveryMethod" (change)="onDeliveryMethodChange()" />
+            <input type="radio" name="deliveryMethod" value="pickup" [(ngModel)]="deliveryMethod" />
             <span class="radio-indicator"></span>
-            <span class="radio-text">來店取貨（免運費）</span>
+            <span class="radio-text">來店取貨</span>
           </label>
           <label class="radio-option">
-            <input type="radio" name="deliveryMethod" value="delivery" [(ngModel)]="deliveryMethod" (change)="onDeliveryMethodChange()" />
+            <input type="radio" name="deliveryMethod" value="delivery" [(ngModel)]="deliveryMethod" />
             <span class="radio-indicator"></span>
-            <span class="radio-text">宅配寄送（未滿千運費 NT$ {{ brand.shipping.baseFee }}）</span>
+            <span class="radio-text">宅配寄送</span>
           </label>
         </div>
 
-        <!-- Always visible contact fields for both pickup and delivery -->
-        <div class="delivery-fields" style="margin-top: 20px;">
+        <div *ngIf="deliveryMethod === 'delivery'" class="delivery-fields">
           <div class="form-field">
-            <label>{{ deliveryMethod === 'delivery' ? '收件人姓名' : '取貨聯絡人姓名' }} <span class="required">*</span></label>
-            <input class="form-input" type="text" [(ngModel)]="recipientName" placeholder="請填寫真實姓名" />
+            <label>收件人姓名 <span class="required">*</span></label>
+            <input class="form-input" type="text" [(ngModel)]="recipientName" placeholder="填寫真實姓名" />
           </div>
           <div class="form-field">
-            <label>聯絡手機 <span class="required">*</span></label>
-            <input class="form-input" type="tel" [(ngModel)]="phone" placeholder="例如 0912345678"
-                   [class.input-error]="phone && !isValidPhone(phone)" />
-            <span class="field-hint" *ngIf="phone && !isValidPhone(phone)">
-              請輸入正確的台灣手機格式（09 開頭，共 10 碼）
+            <label>聯絡電話 <span class="required">*</span></label>
+            <input class="form-input" type="tel" [(ngModel)]="phone" placeholder="填寫手機號碼，例如 0912345678"
+                   [class.input-error]="deliveryMethod === 'delivery' && phone && !isValidPhone(phone)" />
+            <span class="field-hint" *ngIf="deliveryMethod === 'delivery' && phone && !isValidPhone(phone)">
+              請輸入正確的手機格式（09 開頭，共 10 碼）
             </span>
           </div>
 
-          <ng-container *ngIf="deliveryMethod === 'delivery'">
-            <div class="form-row-inline">
-              <div class="form-field half">
-                <label>縣市 <span class="required">*</span></label>
-                <select [(ngModel)]="selectedCity" (change)="onCityChange()" class="form-input">
-                  <option value="">請選擇</option>
-                  <option *ngFor="let c of cities" [value]="c">{{ c }}</option>
-                </select>
-              </div>
-              <div class="form-field half">
-                <label>區域 <span class="required">*</span></label>
-                <select [(ngModel)]="selectedDistrict" class="form-input" [disabled]="!selectedCity">
-                  <option value="">請選擇</option>
-                  <option *ngFor="let d of availableDistricts" [value]="d">{{ d }}</option>
-                </select>
-              </div>
+          <!-- 縣市 / 區域下拉選單 -->
+          <div class="form-row-inline">
+            <div class="form-field half">
+              <label>縣市 <span class="required">*</span></label>
+              <select [(ngModel)]="selectedCity" (change)="onCityChange()" class="form-input">
+                <option value="">請選擇</option>
+                <option *ngFor="let c of cities" [value]="c">{{ c }}</option>
+              </select>
             </div>
+            <div class="form-field half">
+              <label>區域 <span class="required">*</span></label>
+              <select [(ngModel)]="selectedDistrict" class="form-input" [disabled]="!selectedCity">
+                <option value="">請選擇</option>
+                <option *ngFor="let d of availableDistricts" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+          </div>
 
-            <div class="form-field">
-              <label>詳細地址 <span class="required">*</span></label>
-              <input class="form-input" type="text" [(ngModel)]="detailAddress" placeholder="請填寫路名、巷弄、門牌號碼" />
-            </div>
-          </ng-container>
+          <div class="form-field">
+            <label>詳細地址 <span class="required">*</span></label>
+            <input class="form-input" type="text" [(ngModel)]="detailAddress" placeholder="請填寫路名、巷弄、門牌號碼" />
+          </div>
         </div>
 
         <div *ngIf="deliveryMethod === 'pickup'" class="pickup-info">
           <p class="pickup-desc">
-            期待在寧境空間與您相見<br>
-            <span class="highlight">{{ brand.shortAddress }}</span><br>
-            營業時間：{{ brand.businessHours }}（取貨前建議先以 LINE {{ brand.lineId }} 告知）
+            期待在療癒空間與您相見<br>
+            <span class="highlight">高雄市新興區五福一街2號2樓</span><br>
+            營業時段：週一至週六 09:00 – 20:30（週四公休，取貨請先以 LINE 聯繫）
           </p>
         </div>
       </section>
@@ -130,30 +126,35 @@
       <section class="checkout-card">
         <h3 class="card-title">付款方式</h3>
         <div class="radio-group">
-          <label class="radio-option" *ngIf="deliveryMethod === 'delivery'">
-            <input type="radio" name="paymentMethod" value="cod" [(ngModel)]="paymentMethod" />
+          <label class="radio-option">
+            <input type="radio" name="paymentMethod" value="cod" [(ngModel)]="paymentMethod" checked />
             <span class="radio-indicator"></span>
             <span class="radio-text">貨到付款</span>
           </label>
-          <label class="radio-option" *ngIf="deliveryMethod === 'pickup'">
-            <input type="radio" name="paymentMethod" value="in_store" [(ngModel)]="paymentMethod" />
-            <span class="radio-indicator"></span>
-            <span class="radio-text">來店現場付款</span>
-          </label>
         </div>
-        <p style="margin-top: 14px; font-size: 0.8rem; color: var(--color-text-light); line-height: 1.7;">
-          送出訂單即表示您已閱讀並同意
-          <a routerLink="/terms" target="_blank" style="color: var(--color-primary); text-decoration: underline;">《購物與七日猶豫期退換貨政策》</a>
-          及
-          <a routerLink="/privacy-policy" target="_blank" style="color: var(--color-primary); text-decoration: underline;">《隱私權政策》</a>。
-        </p>
       </section>
 
-      <div *ngIf="error" class="error-message">{{ error }}</div>
+      <section class="checkout-card">
+        <h3 class="card-title">訂購須知與個資同意</h3>
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.88rem;line-height:1.7;cursor:pointer;">
+          <input type="checkbox" [(ngModel)]="orderConsent" style="margin-top:4px;flex-shrink:0;" />
+          <span>
+            我已閱讀並同意
+            <a routerLink="/privacy" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《隱私權政策》</a>
+            （收件資訊僅供訂單配送與聯繫，並加密保存）及
+            <a routerLink="/terms" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《退換貨規範》</a>
+            （依消保法第 19 條享七日猶豫期，惟精油等消耗品一經拆封恕不退換）。
+          </span>
+        </label>
+      </section>
+
+      <div *ngIf="error" class="error-message">
+        {{ error }}
+      </div>
 
       <div class="action-buttons">
-        <button class="btn-primary submit-btn" (click)="submitOrder()" [disabled]="loading">
-          {{ loading ? '訂單處理中...' : '確認送出訂單' }}
+        <button class="btn-primary submit-btn" (click)="submitOrder()" [disabled]="loading || !orderConsent">
+          {{ loading ? '訂單處理中...' : '確認結帳' }}
           <span class="arrow" *ngIf="!loading">→</span>
         </button>
       </div>

@@ -1,6 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, OnInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { ConsentService } from '../services/consent.service';
 
 @Component({
   selector: 'app-introduction',
@@ -21,8 +22,10 @@ export class IntroductionComponent implements OnInit, OnDestroy {
   currentSlide = 0;
   private autoPlayInterval: any;
 
-  // 注入 PLATFORM_ID 確保在 SSR (Server-Side Rendering) 環境下不會報錯
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    public consentService: ConsentService
+  ) {}
 
   ngOnInit(): void {
     // 只有在瀏覽器環境下才啟動自動輪播

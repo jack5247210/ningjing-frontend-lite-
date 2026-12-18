@@ -5,7 +5,6 @@ import { Router, RouterLink } from '@angular/router';
 import { OilService, OrderRequest, OrderResponse } from '../oil.service';
 import { MemberSidebarComponent } from "../member-sidebar/member-sidebar.component";
 import { DialogService } from '../dialog.service';
-import { BRAND_INFO } from '../constants/brand-info';
 
 @Component({
   selector: 'app-check-order',
@@ -15,10 +14,8 @@ import { BRAND_INFO } from '../constants/brand-info';
   styleUrls: ['./check-order.component.scss']
 })
 export class CheckOrderComponent implements OnInit {
-  readonly brand = BRAND_INFO;
   cartItems: any[] = [];
   totalAmount = 0;
-  shippingFee = 0;
   finalAmount = 0;
   discount = 0;
   giftMessage = '';
@@ -29,6 +26,7 @@ export class CheckOrderComponent implements OnInit {
   phone = '';
   deliveryMethod: 'pickup' | 'delivery' = 'delivery';
   paymentMethod: string = 'cod';
+  orderConsent = false;
 
   // 縣市區域下拉選單
   cities: string[] = [
@@ -89,21 +87,19 @@ export class CheckOrderComponent implements OnInit {
 
   calcSummary(): void {
     this.totalAmount = this.cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    this.shippingFee = (this.deliveryMethod === 'delivery' && this.totalAmount < this.brand.shipping.freeThreshold)
-      ? this.brand.shipping.baseFee
-      : 0;
-    this.discount = this.totalAmount >= this.brand.shipping.discountThreshold
-      ? this.brand.shipping.discountAmount
-      : 0;
-    this.giftMessage = this.totalAmount >= this.brand.shipping.giftThreshold
-      ? `贈送${this.brand.shipping.giftName}`
-      : '';
-    this.finalAmount = Math.max(0, this.totalAmount - this.discount + this.shippingFee);
-  }
-
-  onDeliveryMethodChange(): void {
-    this.paymentMethod = this.deliveryMethod === 'pickup' ? 'in_store' : 'cod';
-    this.calcSummary();
+    if (this.totalAmount >= 2000) {
+      this.discount = 200;
+      this.finalAmount = this.totalAmount - this.discount;
+      this.giftMessage = '';
+    } else if (this.totalAmount >= 1000) {
+      this.discount = 0;
+      this.finalAmount = this.totalAmount;
+      this.giftMessage = '🎁 贈送薰衣草精油滾珠瓶 5ml';
+    } else {
+      this.discount = 0;
+      this.finalAmount = this.totalAmount;
+      this.giftMessage = '';
+    }
   }
 
   loadUserInfo(): void {
@@ -160,25 +156,33 @@ export class CheckOrderComponent implements OnInit {
   submitOrder(): void {
     this.error = '';
 
-    if (!this.recipientName.trim()) {
-      this.error = '請填寫聯絡人／收件人姓名';
-      return;
-    }
-
-    if (!this.phone || !this.phone.trim() || !this.isValidPhone(this.phone.trim())) {
-      this.error = '請填寫正確的聯絡手機號碼（例如：0912345678）';
+    if (!this.orderConsent) {
+      this.error = '請先勾選同意訂購須知、個資告知與退換貨規範';
       return;
     }
 
     if (this.deliveryMethod === 'delivery') {
       if (!this.selectedCity || !this.selectedDistrict) {
-        this.error = '宅配寄送請選擇縣市與區域';
+        this.error = '送貨到府請選擇縣市與區域';
         return;
       }
       if (!this.detailAddress.trim()) {
-        this.error = '宅配寄送請填寫詳細地址';
+        this.error = '送貨到府請填寫詳細地址';
         return;
       }
+      if (!this.phone || !this.phone.trim()) {
+        this.error = '送貨到府請填寫聯絡電話';
+        return;
+      }
+      if (!this.isValidPhone(this.phone.trim())) {
+        this.error = '請輸入正確的手機格式（例如：0912345678）';
+        return;
+      }
+    }
+
+    if (!this.recipientName.trim()) {
+      this.error = '請填寫收件人姓名';
+      return;
     }
 
     const userId = localStorage.getItem('userId');

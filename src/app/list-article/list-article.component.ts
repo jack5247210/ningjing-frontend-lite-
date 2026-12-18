@@ -3,12 +3,11 @@ import { ArticleService } from '../article.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ImageUrlPipe } from '../pipes/image-url.pipe';
-import { StripHtmlPipe } from '../pipes/strip-html.pipe';
 
 @Component({
   selector: 'app-list-article',
   standalone: true,
-  imports: [CommonModule, RouterLink, ImageUrlPipe, StripHtmlPipe],
+  imports: [CommonModule, RouterLink, ImageUrlPipe],
   templateUrl: './list-article.component.html',
   styleUrls: ['./list-article.component.scss']
 })

@@ -1,67 +1,27 @@
 <div class="store-container container">
-  <div class="section-eyebrow"><span>AROMA SPA RITUALS</span></div>
-  <h1 class="section-title">芳香舒壓課程</h1>
-  <p class="section-subtitle">沉浸於天然植物香氣與溫柔撫觸，讓日常緊繃緩慢沉澱、回歸身心平衡</p>
-
-  <!-- Category filter chips (auto-shown when products have categories) -->
-  <div *ngIf="!loading && !error && categories.length > 0" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: -24px 0 40px;">
-    <button
-      type="button"
-      class="btn-ghost"
-      [style.background]="selectedCategory === null ? 'var(--color-primary)' : 'transparent'"
-      [style.color]="selectedCategory === null ? 'var(--color-white)' : ''"
-      (click)="selectedCategory = null">
-      全部課程
-    </button>
-    <button
-      *ngFor="let cat of categories"
-      type="button"
-      class="btn-ghost"
-      [style.background]="selectedCategory === cat ? 'var(--color-primary)' : 'transparent'"
-      [style.color]="selectedCategory === cat ? 'var(--color-white)' : ''"
-      (click)="selectedCategory = cat">
-      {{ cat }}
-    </button>
-  </div>
+  <h2 class="section-title">芳香療程</h2>
+  <p class="section-subtitle">沉浸於香氣與撫觸中，喚醒身心自癒力</p>
 
   <div *ngIf="loading" class="loading-spinner">
     <div class="spinner"></div>
-    <p>正在為您準備芳療課程資訊...</p>
+    <p>正在為您準備療程資訊...</p>
   </div>
   <div *ngIf="error" class="error-message">{{ error }}</div>
 
   <div *ngIf="!loading && !error" class="product-grid">
-    <div *ngFor="let product of filteredProducts" class="card product-card">
+    <div *ngFor="let product of products" class="card product-card">
       <div class="card-image">
-        <img [src]="product.productImg | imageUrl" [alt]="product.title" loading="lazy" />
+        <img [src]="product.productImg | imageUrl" [alt]="product.title" />
         <span class="tag tag-sage duration-badge">{{ product.duration }} 分鐘</span>
       </div>
       <div class="card-content">
-        <span *ngIf="product.category" class="tag tag-brown" style="align-self: flex-start; margin-bottom: 10px;">{{ product.category }}</span>
         <h3 class="product-title">{{ product.title }}</h3>
         <p class="product-description">{{ product.introduce }}</p>
         <div class="card-footer">
-          <span class="product-price">NT$ {{ product.price | number }}</span>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <a class="btn-ghost" [routerLink]="['/product', product.productId]">課程細節</a>
-            <a class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem;" routerLink="/reservation" [queryParams]="{ productId: product.productId }">預約</a>
-          </div>
+          <span class="product-price">NT$ {{ product.price }}</span>
+          <button class="btn-ghost" [routerLink]="['/product', product.productId]">查看詳情</button>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Gentle guidance & non-medical notice -->
-  <div *ngIf="!loading && !error" style="max-width: 780px; margin: 64px auto 0; text-align: center; padding: 28px 24px; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.72); border: 1px solid var(--color-border);">
-    <p style="font-size: 0.9rem; color: var(--color-text); margin-bottom: 14px;">
-      不確定哪一款芳療體驗最適合今天的自己嗎？可以先試試「今日選香引導」或參考常見問題。
-    </p>
-    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
-      <a routerLink="/consult" class="btn-outline" style="padding: 9px 22px; font-size: 0.84rem;">今日選香引導</a>
-      <a routerLink="/faq" class="btn-ghost" style="padding: 9px 22px; font-size: 0.84rem;">預約與體驗 FAQ</a>
-    </div>
-    <p style="font-size: 0.78rem; color: var(--color-text-light); line-height: 1.75;">
-      ※ 寧境所有芳療按摩與靜心課程皆屬身心舒緩保養體驗，非屬醫療行為亦不具醫療效能。每日限額接待兩位貴賓，採完全預約制。
-    </p>
   </div>
 </div>

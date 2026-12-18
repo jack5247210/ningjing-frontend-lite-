@@ -11,14 +11,9 @@
       </div>
     </div>
 
-    <img *ngIf="articleImages.length > 0" [src]="articleImages[0] | imageUrl" [alt]="article.title" class="article-cover-img" />
+    <img *ngIf="article.articleImg" [src]="article.articleImg | imageUrl" alt="文章圖片" class="article-cover-img" />
 
-    <!-- Angular built-in HTML sanitization prevents stored XSS -->
-    <div class="prose content-body" [innerHTML]="article.content"></div>
-
-    <div *ngIf="articleImages.length > 1" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 28px 0;">
-      <img *ngFor="let img of articleImages.slice(1)" [src]="img | imageUrl" [alt]="article.title" style="border-radius: var(--radius-md); width: 100%; height: 220px; object-fit: cover;" loading="lazy" />
-    </div>
+    <div class="prose content-body" [innerHTML]="safeContent"></div>
 
     <!-- 評論區 -->
     <div class="comment-section">

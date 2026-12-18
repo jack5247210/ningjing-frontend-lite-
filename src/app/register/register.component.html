@@ -5,7 +5,7 @@
         <h1 class="brand-title">寧境</h1>
         <p class="brand-subtitle">愛與療癒心空間</p>
         <div class="brand-divider"></div>
-        <p class="brand-quote">加入我們，<br>開啟專屬的芳香身心呵護之旅</p>
+        <p class="brand-quote">加入我們，<br>開啟專屬的身心呵護之旅</p>
       </div>
     </div>
 
@@ -14,50 +14,50 @@
       <p class="form-subtitle">開始您的芳香旅程</p>
 
       <div class="input-group">
-        <label for="name" class="input-label">稱呼／姓名 <span style="color: var(--color-secondary);">*</span></label>
-        <input type="text" id="name" [(ngModel)]="name" placeholder="您的稱呼" class="form-input" autocomplete="name" />
+        <label for="name" class="input-label">暱稱</label>
+        <input type="text" id="name" [(ngModel)]="name" placeholder="您的稱呼" class="form-input" />
       </div>
 
       <div class="input-group">
-        <label for="email" class="input-label">電子郵件 <span style="color: var(--color-secondary);">*</span></label>
+        <label for="age" class="input-label">年齡</label>
+        <input type="number" id="age" [(ngModel)]="age" min="18" max="120" placeholder="例如: 28" class="form-input" />
+      </div>
+
+      <div class="input-group">
+        <label for="email" class="input-label">電子郵件</label>
         <input type="email" id="email" [(ngModel)]="email" placeholder="your@email.com" class="form-input" autocomplete="email" />
       </div>
 
       <div class="input-group">
-        <label for="password" class="input-label">密碼 <span style="color: var(--color-secondary);">*</span></label>
-        <input type="password" id="password" [(ngModel)]="password" placeholder="請設定至少 8 個字元" class="form-input" autocomplete="new-password" />
+        <label for="password" class="input-label">密碼</label>
+        <input type="password" id="password" [(ngModel)]="password" placeholder="至少 8 碼，需含英文字母與數字" class="form-input" autocomplete="new-password" />
       </div>
 
-      <div class="input-group">
-        <label for="age" class="input-label">年齡（選填）</label>
-        <input type="number" id="age" [(ngModel)]="age" min="18" max="120" placeholder="可不填寫" class="form-input" />
-      </div>
-
-      <!-- PDPA Article 8 Active Opt-in Consent -->
-      <div style="display: flex; flex-direction: column; gap: 10px; margin: 18px 0 22px; font-size: 0.82rem; color: var(--color-text); line-height: 1.65;">
-        <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
-          <input type="checkbox" [(ngModel)]="privacyAccepted" style="margin-top: 4px; accent-color: var(--color-primary);" />
+      <!-- 獨立個資同意勾選（必填） -->
+      <div class="consent-group" style="margin:14px 0;display:flex;flex-direction:column;gap:10px;font-size:0.84rem;line-height:1.6;">
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+          <input type="checkbox" [(ngModel)]="privacyConsent" style="margin-top:4px;flex-shrink:0;" />
           <span>
-            我已詳閱並同意
-            <a routerLink="/privacy-policy" target="_blank" style="color: var(--color-primary); text-decoration: underline;">《隱私權政策（個資法第 8 條告知事項）》</a>
+            <strong style="color:#b42828;">*</strong>
+            我已詳細閱讀並同意
+            <a routerLink="/privacy" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《隱私權政策（個資法第 8 條告知事項）》</a>
             與
-            <a routerLink="/terms" target="_blank" style="color: var(--color-primary); text-decoration: underline;">《服務條款》</a>
-            <span style="color: var(--color-secondary);">*</span>
+            <a routerLink="/terms" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《服務條款》</a>
           </span>
         </label>
 
-        <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: var(--color-text-light);">
-          <input type="checkbox" [(ngModel)]="marketingOptIn" style="margin-top: 4px; accent-color: var(--color-sage);" />
-          <span>（選填）我願意收到寧境的季節芳療專欄與專屬活動通知，且可隨時取消訂閱。</span>
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:var(--color-text-light);">
+          <input type="checkbox" [(ngModel)]="marketingConsent" style="margin-top:4px;flex-shrink:0;" />
+          <span>
+            （選填）我願意接收寧境芳療之品牌活動與芳療專欄通訊，並知悉可隨時取消訂閱。
+          </span>
         </label>
       </div>
 
-      <button class="btn-primary login-btn" (click)="register()" [disabled]="loading">
-        {{ loading ? '註冊處理中...' : '送出註冊' }}
-      </button>
+      <button class="btn-primary login-btn" (click)="register()" [disabled]="!privacyConsent">送出註冊</button>
 
       <div class="form-actions" style="justify-content: center;">
-        <button type="button" class="text-link" (click)="goToLogin()">已經有帳號？前往登入</button>
+        <button class="text-link" (click)="goToLogin()">已經有帳號？前往登入</button>
       </div>
     </div>
   </div>

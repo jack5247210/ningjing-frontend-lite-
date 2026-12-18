@@ -5,7 +5,7 @@
         <h1 class="brand-title">寧境</h1>
         <p class="brand-subtitle">愛與療癒心空間</p>
         <div class="brand-divider"></div>
-        <p class="brand-quote">在純粹植物香氣與溫柔陪伴裡，<br>留一段只屬於自己的靜謐呼吸。</p>
+        <p class="brand-quote">讓個案用最少的資源與時間 獲得最大效果<br>是我內心對妳們的承諾</p>
       </div>
     </div>
 
@@ -21,22 +21,20 @@
 
       <div class="input-group">
         <label for="password" class="input-label">密碼</label>
-        <input type="password" id="password" [(ngModel)]="password" placeholder="請輸入密碼" class="form-input"
-          autocomplete="current-password" (keydown.enter)="login()" />
+        <input type="password" id="password" [(ngModel)]="password" placeholder="••••••••" class="form-input"
+          autocomplete="current-password" />
       </div>
 
-      <button class="btn-primary login-btn" (click)="login()" [disabled]="loading">
-        {{ loading ? '登入中...' : '登入帳號' }}
-      </button>
+      <button class="btn-primary login-btn" (click)="login()">登入帳號</button>
 
       <div class="form-actions">
-        <button type="button" class="text-link" (click)="goToRegister()">還沒有帳號？立即註冊</button>
-        <button type="button" class="text-link" routerLink="/forgot-password">忘記密碼？</button>
+        <button class="text-link" (click)="goToRegister()">還沒有帳號？立即註冊</button>
+        <button class="text-link" routerLink="/forgot-password">忘記密碼？</button>
       </div>
 
       <div class="divider-or"><span>或</span></div>
 
-      <a [href]="googleOAuthUrl" (click)="startGoogleLogin()" class="btn-outline google-btn">
+      <a [href]="googleLoginUrl" class="btn-outline google-btn">
         <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
           <path fill="#4285F4"
             d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -50,12 +48,7 @@
         使用 Google 登入
       </a>
 
-      <p class="login-footer">
-        登入即表示您已閱讀並同意我們的
-        <a routerLink="/privacy-policy" style="text-decoration: underline; color: var(--color-primary);">隱私權政策</a>
-        與
-        <a routerLink="/terms" style="text-decoration: underline; color: var(--color-primary);">服務條款</a>
-      </p>
+      <p class="login-footer">登入即表示同意我們的隱私政策</p>
     </div>
   </div>
 </div>

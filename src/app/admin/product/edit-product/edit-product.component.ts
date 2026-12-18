@@ -3,14 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService, Product } from '../../../store/product.service';
-import { ImageUrlPipe } from '../../../pipes/image-url.pipe';
-import { DialogService } from '../../../dialog.service';
 import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-edit-product',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ImageUrlPipe],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './edit-product.component.html',
   styleUrls: ['./edit-product.component.scss']
 })
@@ -21,17 +19,13 @@ export class EditProductComponent implements OnInit {
   description = '';
   introduce = '';
   productImg = '';
-  category = '';
-  suitableFor = '';
-  aromaNotes = '';
-  steps = '';
-  precautions = '';
 
   isEdit = false;
   productId: number | null = null;
   loading = false;
   error = '';
 
+  // 图片上传相关
   selectedFile: File | null = null;
   imagePreview: string | null = null;
   uploading = false;
@@ -39,8 +33,7 @@ export class EditProductComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private productService: ProductService,
-    private dialogService: DialogService
+    private productService: ProductService
   ) {}
 
   ngOnInit(): void {
@@ -64,15 +57,11 @@ export class EditProductComponent implements OnInit {
         this.description = product.description || '';
         this.introduce = product.introduce || '';
         this.productImg = product.productImg || '';
-        this.category = product.category || '';
-        this.suitableFor = product.suitableFor || '';
-        this.aromaNotes = product.aromaNotes || '';
-        this.steps = product.steps || '';
-        this.precautions = product.precautions || '';
         this.loading = false;
       },
-      error: () => {
-        this.error = '載入課程資料失敗';
+      error: (err) => {
+        console.error(err);
+        this.error = '載入產品資料失敗';
         this.loading = false;
       }
     });
@@ -98,9 +87,9 @@ export class EditProductComponent implements OnInit {
     try {
       const res = await lastValueFrom(this.productService.uploadImage(this.selectedFile));
       return res?.url || null;
-    } catch {
-      this.dialogService.alert('圖片上傳失敗，請確認檔案為 JPG/PNG/WEBP 且小於 10MB');
-      throw new Error('upload failed');
+    } catch (err) {
+      alert('圖片上傳失敗');
+      throw err;
     } finally {
       this.uploading = false;
     }
@@ -108,21 +97,24 @@ export class EditProductComponent implements OnInit {
 
   async submitForm(): Promise<void> {
     if (!this.title.trim()) {
-      this.dialogService.alert('請填寫課程標題');
+      alert('請填寫產品標題');
       return;
     }
     if (this.price === null || this.price <= 0) {
-      this.dialogService.alert('請填寫有效價格');
+      alert('請填寫有效價格');
       return;
     }
     if (this.duration === null || this.duration <= 0) {
-      this.dialogService.alert('請填寫有效時長');
+      alert('請填寫有效時長');
       return;
     }
 
     try {
       const imageUrl = await this.uploadImage();
-      if (imageUrl === null) return;
+      if (imageUrl === null) {
+        alert('圖片上傳失敗');
+        return;
+      }
 
       const productData = {
         title: this.title.trim(),
@@ -130,30 +122,37 @@ export class EditProductComponent implements OnInit {
         duration: this.duration,
         description: this.description.trim(),
         introduce: this.introduce.trim(),
-        productImg: imageUrl,
-        category: this.category.trim(),
-        suitableFor: this.suitableFor.trim(),
-        aromaNotes: this.aromaNotes.trim(),
-        steps: this.steps.trim(),
-        precautions: this.precautions.trim()
+        productImg: imageUrl
       };
 
       this.loading = true;
-      const req$ = this.isEdit
-        ? this.productService.updateProduct(this.productId!, productData)
-        : this.productService.addProduct(productData);
-
-      req$.subscribe({
-        next: () => {
-          this.dialogService.alert(this.isEdit ? '課程更新成功！' : '課程新增成功！');
-          this.router.navigate(['/admin/products']);
-        },
-        error: () => {
-          this.dialogService.alert(this.isEdit ? '更新失敗' : '新增失敗');
-          this.loading = false;
-        }
-      });
-    } catch {
+      if (this.isEdit) {
+        this.productService.updateProduct(this.productId!, productData).subscribe({
+          next: () => {
+            alert('產品更新成功！');
+            this.router.navigate(['/admin/products']);
+          },
+          error: (err) => {
+            console.error(err);
+            alert('更新失敗');
+            this.loading = false;
+          }
+        });
+      } else {
+        this.productService.addProduct(productData).subscribe({
+          next: () => {
+            alert('產品新增成功！');
+            this.router.navigate(['/admin/products']);
+          },
+          error: (err) => {
+            console.error(err);
+            alert('新增失敗');
+            this.loading = false;
+          }
+        });
+      }
+    } catch (error) {
+      console.error('上傳流程出錯', error);
       this.loading = false;
     }
   }

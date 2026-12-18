@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../auth.service';
-import { OilService } from '../oil.service';
 
 @Component({
   selector: 'app-admin',
@@ -12,16 +10,12 @@ import { OilService } from '../oil.service';
   styleUrls: ['./admin.component.scss']
 })
 export class AdminComponent {
-  constructor(
-    private router: Router,
-    private authService: AuthService,
-    private oilService: OilService
-  ) {}
+  constructor(private router: Router) {}
 
-  logout(): void {
-    this.oilService.clearCart();
-    this.authService.clearSession();
-    this.oilService.refreshCart();
+  logout() {
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('isAdmin');
     this.router.navigateByUrl('/login');
   }
 }
