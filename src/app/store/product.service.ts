@@ -1,22 +1,26 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 
 export interface Product {
   productId: number;
   title: string;
   description: string;   // 詳細介紹
-  introduce: string;     // 簡短介紹（新增）
+  introduce: string;     // 簡短介紹
   duration: number;
   price: number;
   productImg: string;
   isVisible?: boolean;
+  suitableFor?: string;  // 適合對象
+  ingredients?: string;  // 使用精油與基底油成分
+  precautions?: string;  // 注意事項與禁忌
 }
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  private apiUrl = 'http://localhost:8080/api/products';
+  private apiUrl = `${environment.apiBaseUrl}/api/products`;
 
   constructor(private http: HttpClient) {}
 

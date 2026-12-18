@@ -31,8 +31,6 @@
 
   <div class="overlay">
     <div class="content">
-
-      <!-- Pre-title ornament -->
       <div class="hero-ornament" aria-hidden="true">
         <span class="ornament-line"></span>
         <span class="ornament-icon">✦</span>
@@ -52,54 +50,153 @@
       <p class="final-quote">合一遇見，內在最純粹的自己</p>
 
       <div class="hero-actions">
-        <a routerLink="/about-joyce" class="btn-primary">前往了解 Joyce</a>
-        <a routerLink="/store" class="btn-outline">探索療程</a>
+        <a routerLink="/reservation" class="btn-primary">立即預約療程</a>
+        <a routerLink="/store" class="btn-outline">探索芳療課程</a>
+        <a routerLink="/about-joyce" class="btn-ghost">認識芳療師 Joyce</a>
       </div>
-
     </div>
   </div>
 
-  <!-- Scroll hint -->
   <div class="scroll-hint" aria-hidden="true">
     <div class="scroll-dot"></div>
   </div>
 </section>
 
-
-<!-- ── Features Strip ──────────────────────────────────── -->
+<!-- ── Features Strip（統一細線植物 SVG）──────────────────── -->
 <section class="features-strip">
   <div class="container">
     <div class="features-grid">
       <div class="feature-item">
-        <div class="feature-icon">🌿</div>
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </div>
         <div class="feature-text">
-          <strong>天然植萃</strong>
-          <span>精選有機認證精油</span>
+          <strong>天然植萃調油</strong>
+          <span>肯園與小農精純植物油</span>
         </div>
       </div>
+
       <div class="feature-divider" aria-hidden="true"></div>
+
       <div class="feature-item">
-        <div class="feature-icon">✦</div>
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="5" />
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+          </svg>
+        </div>
         <div class="feature-text">
-          <strong>專業芳療師</strong>
-          <span>10 年豐富療癒經驗</span>
+          <strong>國際認證芳療師</strong>
+          <span>NAHA・EAMT・RYT200 資歷</span>
         </div>
       </div>
+
       <div class="feature-divider" aria-hidden="true"></div>
+
       <div class="feature-item">
-        <div class="feature-icon">🫧</div>
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+          </svg>
+        </div>
         <div class="feature-text">
-          <strong>身心整合</strong>
-          <span>香氣．撫觸．能量療法</span>
+          <strong>身心聲音整合</strong>
+          <span>香氣・撫觸・頌缽靜心</span>
         </div>
       </div>
+
       <div class="feature-divider" aria-hidden="true"></div>
+
       <div class="feature-item">
-        <div class="feature-icon">📦</div>
-        <div class="feature-text">
-          <strong>安心宅配</strong>
-          <span>精緻包裝安全送達</span>
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
         </div>
+        <div class="feature-text">
+          <strong>獨立預約制空間</strong>
+          <span>每日限量 2 位專屬獨享</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Featured Treatments（串接現有療程資料）──────────────── -->
+<section class="home-section section-wrap" *ngIf="featuredProducts.length > 0">
+  <div class="container">
+    <div class="section-eyebrow"><span>SIGNATURE TREATMENTS</span></div>
+    <h2 class="section-title">精選芳療療程</h2>
+    <p class="section-subtitle">每次課程皆由芳療師一對一現場選香，為當下的您量身調配植物用油</p>
+
+    <div class="home-treatments-grid">
+      <a *ngFor="let p of featuredProducts" [routerLink]="['/product', p.productId]" class="treatment-card card">
+        <div class="treatment-img-wrap">
+          <img [src]="p.productImg | imageUrl" [alt]="p.title" loading="lazy" />
+          <span class="tag tag-sage duration-badge">{{ p.duration }} 分鐘</span>
+        </div>
+        <div class="treatment-body">
+          <h3>{{ p.title }}</h3>
+          <p class="treatment-intro">{{ p.introduce || '溫柔舒緩累積的身心疲憊，找回內在安定節奏。' }}</p>
+          <div class="treatment-footer">
+            <span class="treatment-price">NT$ {{ p.price | number }}</span>
+            <span class="treatment-more">查看詳情 →</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="section-cta">
+      <a routerLink="/store" class="btn-outline">瀏覽全部療程</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Studio & Therapist Story（使用現有空間照片）─────────── -->
+<section class="home-story section-wrap">
+  <div class="container">
+    <div class="story-grid">
+      <div class="story-media">
+        <img src="/assets/photo1.png" alt="寧境芳療獨立靜謐空間" loading="lazy" class="story-img-main" />
+      </div>
+      <div class="story-content">
+        <span class="story-eyebrow">SOUTH KAOHSIUNG · PRIVATE STUDIO</span>
+        <h2 class="story-title">留一段只屬於自己的靜謐時光</h2>
+        <p class="story-desc">
+          隱身於高雄市新興區靜巷的「寧境」，不追求匆忙翻桌，而是堅持<strong>每日僅接待兩位預約貴賓</strong>。推開門的瞬間，城市喧囂退至門外，溫潤木質香調與柔和光影陪伴您慢慢卸下肩頭重擔。
+        </p>
+        <p class="story-desc">
+          芳療師 Joyce 擁有 10 年以上實務經驗，結合 NAHA 專業芳療、EAMT 孕產護理與 RYT200 瑜珈身體力學背景，以不急不徐的溫柔手技，陪您回到身心最自在的平衡。
+        </p>
+        <div class="story-actions">
+          <a routerLink="/about-joyce" class="btn-primary">認識芳療師 Joyce</a>
+          <a routerLink="/introduction" class="btn-outline">空間導覽與交通</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Booking CTA & Quick Trust Bar ──────────────────────── -->
+<section class="home-cta section-wrap">
+  <div class="container">
+    <div class="cta-panel card">
+      <span class="story-eyebrow">PRIVATE APPOINTMENT</span>
+      <h2 class="cta-title">準備好為自己預約一場芳香舒緩了嗎？</h2>
+      <p class="cta-desc">
+        營業時間：週一至週六 09:00 – 20:30（週四公休，採完全預約制）<br>
+        預約前 24 小時以前可免費取消或改期・課程屬身心舒壓保養，非屬醫療行為
+      </p>
+      <div class="cta-buttons">
+        <a routerLink="/reservation" class="btn-primary">立即線上預約</a>
+        <a routerLink="/faq" class="btn-outline">查看常見問題 FAQ</a>
       </div>
     </div>
   </div>

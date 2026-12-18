@@ -68,15 +68,57 @@
         </div>
 
         <div class="form-row">
-          <label>選擇時段</label>
-          <select [(ngModel)]="selectedTime" class="form-select">
-            <option *ngFor="let t of timeOptions" [value]="t.value">{{ t.label }}</option>
-          </select>
+          <label>選擇時段 <span *ngIf="selectedDate" style="font-weight:400;font-size:0.84rem;color:var(--color-text-light);">（{{ selectedDate }} 即時名額）</span></label>
+          <div *ngIf="!selectedDate" style="font-size:0.86rem;color:var(--color-text-light);padding:10px 0;">
+            請先於上方日曆點選可預約日期
+          </div>
+          <div *ngIf="selectedDate && loadingSlots" style="font-size:0.86rem;color:var(--color-text-light);padding:10px 0;">
+            正在查詢即時時段...
+          </div>
+          <div *ngIf="selectedDate && !loadingSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+            <button
+              type="button"
+              *ngFor="let t of timeOptions"
+              (click)="selectSlot(t)"
+              [disabled]="!t.available"
+              [style.background]="selectedTime === t.value ? 'var(--color-primary)' : (t.available ? '#fff' : '#f3ece4')"
+              [style.color]="selectedTime === t.value ? '#fff' : (t.available ? 'var(--color-text)' : 'var(--color-text-light)')"
+              [style.borderColor]="selectedTime === t.value ? 'var(--color-primary)' : 'var(--color-border-strong)'"
+              style="padding:12px 14px;border:1px solid;border-radius:10px;cursor:pointer;font-size:0.88rem;transition:all 0.2s;">
+              <div>{{ t.label }}</div>
+              <div style="font-size:0.75rem;margin-top:2px;opacity:0.85;">{{ t.available ? '可預約' : '已額滿' }}</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="healthNotes">身體狀況與禁忌備註（選填）</label>
+          <textarea
+            id="healthNotes"
+            class="form-textarea"
+            rows="3"
+            maxlength="500"
+            [(ngModel)]="healthNotes"
+            placeholder="例如：懷孕週數、對特定植物／精油過敏、近期手術、皮膚敏感或希望特別放鬆的部位，方便芳療師事前準備合適用油。"></textarea>
+        </div>
+
+        <!-- 24 小時取消政策與非醫療同意 -->
+        <div style="padding:16px 18px;background:var(--color-base);border:1px solid var(--color-border);border-radius:10px;margin:20px 0;font-size:0.85rem;line-height:1.7;">
+          <strong style="color:var(--color-primary);display:block;margin-bottom:6px;">預約與取消須知</strong>
+          <ul style="list-style:disc;padding-left:18px;margin-bottom:12px;color:var(--color-text);">
+            <li>預約送出後為「待確認」，芳療師確認後將以 Email（及已綁定之 LINE）通知。</li>
+            <li>如需取消或改期，請於<strong>預約時段前 24 小時以前</strong>線上辦理；24 小時內請透過官方 LINE（&#64;544djezl）聯繫。</li>
+            <li>芳療服務屬身心舒緩保養，非屬醫療行為；若有懷孕、開放性傷口或慢性病史請於上方備註告知。</li>
+          </ul>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+            <input type="checkbox" [(ngModel)]="policyAgreed" style="margin-top:4px;flex-shrink:0;" />
+            <span>我已閱讀並同意上述預約、24 小時取消規範及 <a routerLink="/terms" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《服務條款》</a></span>
+          </label>
         </div>
 
         <div class="booking-action">
-          <div class="selected-info" *ngIf="selectedDate">已選擇日期：{{ selectedDate }}</div>
-          <button (click)="submitAppointment()" [disabled]="loading || !selectedDate" class="btn-primary">
+          <div class="selected-info" *ngIf="selectedDate">已選擇：{{ selectedDate }} {{ selectedTime || '（請選擇時段）' }}</div>
+          <button (click)="submitAppointment()" [disabled]="loading || !selectedDate || !selectedTime || !policyAgreed" class="btn-primary">
             {{ loading ? '預約處理中...' : '確認預約' }}
           </button>
         </div>

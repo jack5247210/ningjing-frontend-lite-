@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-manage-holiday',
@@ -19,7 +20,7 @@ export class ManageHolidayComponent implements OnInit {
   success = false;
 
   // ✅ 改成你的後端完整網址（若用 ngrok 則替換為 ngrok 後端網址）
-  private apiBase = 'http://localhost:8080';
+  private apiBase = environment.apiBaseUrl;
   // ✅ 正確的路徑
   private apiUrl = `${this.apiBase}/api/holidays/admin`;
 

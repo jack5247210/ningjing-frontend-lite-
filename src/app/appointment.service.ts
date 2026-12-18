@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
 
 export interface AppointmentReq {
   userId: number;
-  appointmentTime: string;  // ISO 格式日期時間，如 "2025-04-01T14:30:00"
-  productId: number;  // 新增
+  appointmentTime: string;
+  productId: number;
   oilId?: number | null;
+  healthNotes?: string;
 }
 
 export interface AppointmentRes {
@@ -16,18 +18,30 @@ export interface AppointmentRes {
   appointmentTime: string;
   status: string;
   productName?: string;
-  oilId?: number | null;   // 可選
+  oilId?: number | null;
   oilName?: string;
+  healthNotes?: string;
+}
+
+export interface SlotStatus {
+  value: string;
+  label: string;
+  available: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
 export class AppointmentService {
-  private apiUrl = 'http://localhost:8080/api/appointments';
+  private apiUrl = `${environment.apiBaseUrl}/api/appointments`;
 
   constructor(private http: HttpClient) {}
 
   create(req: AppointmentReq): Observable<AppointmentRes> {
     return this.http.post<AppointmentRes>(this.apiUrl, req);
+  }
+
+  getSlots(date: string): Observable<SlotStatus[]> {
+    const params = new HttpParams().set('date', date);
+    return this.http.get<SlotStatus[]>(`${this.apiUrl}/slots`, { params });
   }
 
   getByUser(userId: number): Observable<AppointmentRes[]> {

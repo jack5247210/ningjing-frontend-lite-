@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-reset-password',
@@ -39,8 +40,8 @@ export class ResetPasswordComponent implements OnInit {
       this.success = false;
       return;
     }
-    if (this.newPassword.length < 6) {
-      this.message = '密碼長度至少 6 位';
+    if (this.newPassword.length < 8 || !/[A-Za-z]/.test(this.newPassword) || !/\d/.test(this.newPassword)) {
+      this.message = '密碼長度至少需 8 碼，並包含英文字母與數字';
       this.success = false;
       return;
     }
@@ -51,7 +52,7 @@ export class ResetPasswordComponent implements OnInit {
     }
 
     this.loading = true;
-    this.http.post('http://localhost:8080/api/auth/reset-password', {
+    this.http.post(`${environment.apiBaseUrl}/api/auth/reset-password`, {
       token: this.token,
       newPassword: this.newPassword
     }).subscribe({

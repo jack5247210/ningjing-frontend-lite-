@@ -1,14 +1,39 @@
 <section class="intro-section">
   <div class="container">
     <div class="intro-text">
-      <h1 class="page-title">關於 Joyce</h1>
-      <p class="description">低調隱身於南高雄的芳療個人工作室。為確保唯一的療癒師 Joyce 的體力、專注力與能量狀態可呈現最佳服務品質，每日專注接待兩位個案預約。</p>
-      <p class="description">彷若將世俗喧囂紛擾隔絕在外，寧靜空靈的身心靈樂音，流轉在典雅舒適的能量療癒空間——由您一人自在獨享！您可以放心卸下交際面具，沈澱下來給自己一段深度的身心對話之旅。</p>
-      <p class="description">堅持使用高品質的肯園芳香樂府系列與世界各地優質小農之精純植物油。依個人身心靈狀態，透過現場選香或直覺盲抽，為您量身調製專屬療程。</p>
+      <h1 class="page-title">關於芳療師 Joyce</h1>
+      <p class="description">低調隱身於南高雄的芳療個人工作室。為確保芳療師 Joyce 的體力、專注力與狀態可呈現最佳服務品質，每日專注接待兩位個案預約。</p>
+      <p class="description">彷若將世俗喧囂紛擾隔絕在外，寧靜空靈的樂音流轉在典雅舒適的空間——由您一人自在獨享。您可以放心卸下交際面具，沈澱下來給自己一段深度的身心對話之旅。</p>
+      <p class="description">堅持使用高品質的肯園芳香樂府系列與世界各地優質小農之精純植物油。依個人當日狀態，透過現場選香或直覺盲抽，為您量身調製專屬療程用油。</p>
     </div>
 
+    <!-- 核心資歷摘要卡 -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:40px 0 56px;">
+      <div *ngFor="let item of highlights" class="card" style="padding:24px 20px;text-align:center;">
+        <div style="font-family:var(--font-serif);font-size:1.55rem;color:var(--color-primary);margin-bottom:6px;">{{ item.value }}</div>
+        <div style="font-size:0.84rem;color:var(--color-text-light);">{{ item.label }}</div>
+      </div>
+    </div>
+
+    <!-- 專業領域分類展示 -->
+    <div style="margin-bottom:64px;">
+      <h2 class="section-title">專業資質與認證領域</h2>
+      <p class="section-subtitle">結合國際芳療、身體力學與聲音放鬆的跨領域進修</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+        <div *ngFor="let group of credentialGroups" class="card" style="padding:28px 24px;">
+          <h3 style="font-family:var(--font-serif);font-size:1.12rem;color:var(--color-primary);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--color-border);">
+            {{ group.category }}
+          </h3>
+          <ul style="list-style:disc;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.9rem;color:var(--color-text);line-height:1.7;">
+            <li *ngFor="let c of group.items">{{ c }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 完整年份進修軌跡 -->
     <div class="tree-section">
-      <h2 class="section-title">進修與證照軌跡</h2>
+      <h2 class="section-title">2015 – 2024 進修與證照軌跡</h2>
       <div class="timeline-tree">
         <div *ngFor="let cert of certificates; let i = index" class="tree-node" [class.even]="i % 2 === 1">
           <div class="node-content">
@@ -19,6 +44,11 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div style="text-align:center;margin-top:56px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <a routerLink="/store" class="btn-outline">探索芳療療程</a>
+      <a routerLink="/reservation" class="btn-primary">立即預約一對一療程</a>
     </div>
   </div>
 </section>

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-forgot-password',
@@ -27,7 +28,7 @@ export class ForgotPasswordComponent {
     }
 
     this.loading = true;
-    this.http.post('http://localhost:8080/api/auth/forgot-password', { email: this.email.trim().toLowerCase() })
+    this.http.post(`${environment.apiBaseUrl}/api/auth/forgot-password`, { email: this.email.trim().toLowerCase() })
       .subscribe({
         next: (res: any) => {
           this.message = res.message || '重設密碼連結已寄到您的信箱';

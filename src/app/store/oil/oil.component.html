@@ -64,22 +64,32 @@
       <!-- 商品描述 -->
       <div class="product-description">
         <h4>產品詳情</h4>
+        <p *ngIf="$any(oil).botanicalName || $any(oil).origin" style="font-size:0.86rem;color:var(--color-text-light);margin-bottom:10px;">
+          <span *ngIf="$any(oil).botanicalName">植物學名：<em>{{ $any(oil).botanicalName }}</em></span>
+          <span *ngIf="$any(oil).botanicalName && $any(oil).origin"> ｜ </span>
+          <span *ngIf="$any(oil).origin">產地：{{ $any(oil).origin }}</span>
+        </p>
         <p [innerHTML]="oil.description"></p>
       </div>
 
-      <!-- 额外信息 -->
+      <!-- 精油安全與使用須知 -->
+      <div style="margin:20px 0;padding:16px 18px;background:var(--color-base);border:1px solid var(--color-border);border-radius:12px;font-size:0.85rem;line-height:1.75;">
+        <strong style="display:block;color:var(--color-primary);font-family:var(--font-serif);margin-bottom:6px;">安全使用須知與禁忌</strong>
+        <p style="margin:0;color:var(--color-text);">
+          {{ $any(oil).precautions || '純精油請勿直接未稀釋大面積塗抹於肌膚，建議依 1%–3% 比例搭配植物基底油稀釋或用於空間擴香；孕婦、嬰幼兒、蠶豆症患者及敏弱肌膚使用前請先諮詢專業芳療師。柑橘類精油塗抹後請避免 12 小時內日曬。本產品為日常芳香保養品，非藥品亦不具醫療效能。' }}
+        </p>
+      </div>
+
+      <!-- 額外資訊 -->
       <div class="extra-info">
         <div class="info-item">
-          <span class="info-icon">🌿</span>
-          <span>100% 純天然精油</span>
+          <span>純淨植萃嚴選精油</span>
         </div>
         <div class="info-item">
-          <span class="info-icon">📦</span>
-          <span>滿1000免運費</span>
+          <span>貨到付款 / 來店取貨</span>
         </div>
         <div class="info-item">
-          <span class="info-icon">🔒</span>
-          <span>安全包裝，快速出貨</span>
+          <span>開封後恕不退換（消保法例外）</span>
         </div>
       </div>
     </div>

@@ -20,7 +20,7 @@
 
       <div class="input-group">
         <label for="age" class="input-label">年齡</label>
-        <input type="number" id="age" [(ngModel)]="age" placeholder="例如: 28" class="form-input" />
+        <input type="number" id="age" [(ngModel)]="age" min="18" max="120" placeholder="例如: 28" class="form-input" />
       </div>
 
       <div class="input-group">
@@ -30,16 +30,35 @@
 
       <div class="input-group">
         <label for="password" class="input-label">密碼</label>
-        <input type="password" id="password" [(ngModel)]="password" placeholder="至少 6 個字元" class="form-input" autocomplete="new-password" />
+        <input type="password" id="password" [(ngModel)]="password" placeholder="至少 8 碼，需含英文字母與數字" class="form-input" autocomplete="new-password" />
       </div>
 
-      <button class="btn-primary login-btn" (click)="register()">送出註冊</button>
+      <!-- 獨立個資同意勾選（必填） -->
+      <div class="consent-group" style="margin:14px 0;display:flex;flex-direction:column;gap:10px;font-size:0.84rem;line-height:1.6;">
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+          <input type="checkbox" [(ngModel)]="privacyConsent" style="margin-top:4px;flex-shrink:0;" />
+          <span>
+            <strong style="color:#b42828;">*</strong>
+            我已詳細閱讀並同意
+            <a routerLink="/privacy" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《隱私權政策（個資法第 8 條告知事項）》</a>
+            與
+            <a routerLink="/terms" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《服務條款》</a>
+          </span>
+        </label>
+
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:var(--color-text-light);">
+          <input type="checkbox" [(ngModel)]="marketingConsent" style="margin-top:4px;flex-shrink:0;" />
+          <span>
+            （選填）我願意接收寧境芳療之品牌活動與芳療專欄通訊，並知悉可隨時取消訂閱。
+          </span>
+        </label>
+      </div>
+
+      <button class="btn-primary login-btn" (click)="register()" [disabled]="!privacyConsent">送出註冊</button>
 
       <div class="form-actions" style="justify-content: center;">
         <button class="text-link" (click)="goToLogin()">已經有帳號？前往登入</button>
       </div>
-
-      <p class="login-footer">註冊即表示願意接收寧境的專屬通訊</p>
     </div>
   </div>
 </div>

@@ -3,7 +3,7 @@
    Brand: Healing · Natural · Elegant · Warm
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+/* Fonts loaded via <link rel="preconnect"> in index.html for faster FCP */
 
 /* ── CSS Variables ───────────────────────────────────────── */
 :root {
@@ -14,9 +14,9 @@
   --color-base: #FEF8F0;
   --color-base-deep: #F9F0E3;
   --color-white: #FFFFFF;
-  --color-text: #3E2A1E;
-  --color-text-light: #9C8576;
-  --color-text-muted: #C4B0A4;
+  --color-text: #362318;
+  --color-text-light: #6E5A4E;
+  --color-text-muted: #8C776B;
   --color-border: rgba(180, 140, 108, 0.18);
   --color-border-strong: rgba(180, 140, 108, 0.35);
 
@@ -70,13 +70,13 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 body {
   font-family: var(--font-sans);
-  font-weight: 300;
-  line-height: 1.85;
+  font-weight: 400;
+  line-height: 1.9;
   letter-spacing: 0.04em;
   color: var(--color-text);
   background-color: var(--color-base);
@@ -683,6 +683,10 @@ h5 {
 }
 
 @media (max-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+
   :root {
     --header-h: 68px;
   }

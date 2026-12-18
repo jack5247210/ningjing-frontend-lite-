@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { AppointmentService, AppointmentRes } from '../appointment.service';
 import { MemberSidebarComponent } from '../member-sidebar/member-sidebar.component';
 import { DialogService } from '../dialog.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-member',
@@ -30,6 +31,8 @@ export class MemberComponent implements OnInit {
   loadingAppointments = false;
 
   lineBound = false;
+  lineBindCode = '';
+  generatingLineCode = false;
 
   constructor(
     private appointmentService: AppointmentService,
@@ -74,30 +77,52 @@ export class MemberComponent implements OnInit {
             this.dialogService.alert('已取消預約');
             this.loadAppointments();
           },
-          error: (err) => console.error(err)
+          error: (err) => {
+            this.dialogService.alert(err.error?.message || '取消預約失敗，請稍後再試');
+          }
         });
       }
     });
   }
 
   checkLineBinding() {
-    this.http.get<{lineUserId: string}>('http://localhost:8080/api/auth/line-status').subscribe({
-      next: (res) => this.lineBound = res.lineUserId != null,
+    this.http.get<{lineUserId: string; bound?: boolean}>(`${environment.apiBaseUrl}/api/auth/line-status`).subscribe({
+      next: (res) => {
+        this.lineBound = res.bound ?? (res.lineUserId != null);
+        if (this.lineBound) {
+          this.lineBindCode = '';
+        }
+      },
       error: () => {}
+    });
+  }
+
+  generateLineBindCode() {
+    this.generatingLineCode = true;
+    this.http.post<{code: string; expiresInSeconds: number}>(`${environment.apiBaseUrl}/api/auth/line-bind-code`, {}).subscribe({
+      next: (res) => {
+        this.lineBindCode = res.code;
+        this.generatingLineCode = false;
+      },
+      error: (err) => {
+        this.generatingLineCode = false;
+        this.dialogService.alert(err.error?.message || '產生驗證碼失敗，請稍後再試');
+      }
     });
   }
 
   unbindLine() {
     this.dialogService.confirm('確定取消 LINE 提醒嗎？').subscribe(result => {
       if (result) {
-        this.http.post('http://localhost:8080/api/auth/unbind-line', {}).subscribe({
+        this.http.post(`${environment.apiBaseUrl}/api/auth/unbind-line`, {}).subscribe({
           next: () => {
             this.lineBound = false;
-            this.dialogService.alert('已取消 LINE 绑定');
+            this.lineBindCode = '';
+            this.dialogService.alert('已取消 LINE 綁定');
           },
           error: (err) => {
-            console.error('解绑失败', err);
-            this.dialogService.alert('操作失败，请稍后再试');
+            console.error('解綁失敗', err);
+            this.dialogService.alert('操作失敗，請稍後再試');
           }
         });
       }
@@ -115,12 +140,12 @@ export class MemberComponent implements OnInit {
       this.dialogService.alert('新密碼與確認密碼不一致');
       return;
     }
-    if (this.newPassword.length < 6) {
-      this.dialogService.alert('新密碼長度至少6位');
+    if (this.newPassword.length < 8 || !/[A-Za-z]/.test(this.newPassword) || !/\d/.test(this.newPassword)) {
+      this.dialogService.alert('新密碼長度至少需 8 碼，並包含英文字母與數字');
       return;
     }
     this.changingPassword = true;
-    this.http.post('http://localhost:8080/api/auth/change-password', {
+    this.http.post(`${environment.apiBaseUrl}/api/auth/change-password`, {
       oldPassword: this.oldPassword,
       newPassword: this.newPassword
     }).subscribe({

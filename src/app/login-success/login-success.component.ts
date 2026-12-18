@@ -1,48 +1,44 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login-success',
   standalone: true,
-  template: '<p>登入中，請稍後...</p>',
+  template: '<p style="text-align:center;padding:80px 0;">登入驗證中，請稍候...</p>',
 })
 export class LoginSuccessComponent implements OnInit {
-  constructor(private route: ActivatedRoute, private router: Router) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private http: HttpClient
+  ) {}
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
-      const token = params['token'];
-      if (token) {
-        localStorage.setItem('token', token);
-        try {
-          const payload = this.parseJwt(token);
-          console.log('解析的 payload:', payload);
-          if (payload.userId) localStorage.setItem('userId', payload.userId);
-          if (payload.userName) localStorage.setItem('userName', payload.userName);
-          if (payload.isAdmin !== undefined) localStorage.setItem('isAdmin', String(payload.isAdmin));
-          if (payload.sub) localStorage.setItem('userEmail', payload.sub);
-        } catch (e) {
-          console.error('JWT 解析失敗', e);
-          this.router.navigateByUrl('/login');
-          return;
-        }
-        // 强制跳转并刷新
-        window.location.href = '/member';
+      const code = params['code'];
+      if (code) {
+        this.http.post<any>(`${environment.apiBaseUrl}/api/auth/oauth2/exchange`, { code }).subscribe({
+          next: (res) => {
+            if (res.token) {
+              localStorage.setItem('token', res.token);
+              if (res.userId !== undefined) localStorage.setItem('userId', String(res.userId));
+              if (res.userName) localStorage.setItem('userName', res.userName);
+              if (res.isAdmin !== undefined) localStorage.setItem('isAdmin', String(res.isAdmin));
+              if (res.email) localStorage.setItem('userEmail', res.email);
+              window.location.href = '/member';
+            } else {
+              this.router.navigateByUrl('/login');
+            }
+          },
+          error: () => {
+            this.router.navigateByUrl('/login');
+          }
+        });
       } else {
         this.router.navigateByUrl('/login');
       }
     });
-  }
-
-  private parseJwt(token: string): any {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(jsonPayload);
   }
 }

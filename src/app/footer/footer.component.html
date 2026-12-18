@@ -22,7 +22,7 @@
               <polyline points="10 9 9 9 8 9"/>
             </svg>
           </a>
-          <a href="https://www.facebook.com/linjinaromasp" aria-label="Facebook" class="social-link">
+          <a href="https://www.facebook.com/linjinaromasp" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="social-link">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
             </svg>
@@ -37,6 +37,7 @@
           <li><a routerLink="/about-joyce">關於芳療師 Joyce</a></li>
           <li><a routerLink="/store">療程介紹</a></li>
           <li><a routerLink="/introduction">空間導覽</a></li>
+          <li><a routerLink="/faq">常見問題 FAQ</a></li>
           <li><a routerLink="/list-article">所有文章</a></li>
         </ul>
       </div>
@@ -62,7 +63,7 @@
           </div>
           <div class="contact-item">
             <span class="contact-label">Line</span>
-            <a href="https://line.me/R/ti/p/@544djezl" target="_blank" class="contact-value">&#64;544djezl</a>
+            <a href="https://line.me/R/ti/p/@544djezl" target="_blank" rel="noopener noreferrer" class="contact-value">&#64;544djezl</a>
           </div>
           <div class="contact-item">
             <span class="contact-label">客服諮詢</span>
@@ -79,7 +80,14 @@
       <div class="footer-divider-gold" aria-hidden="true"></div>
       <div class="footer-bottom-content">
         <p class="footer-copyright">© 2026 寧境｜愛與療癒心空間. All Rights Reserved.</p>
-        <p class="footer-credit">Design with ♡ by 證暐的全端之路</p>
+        <p class="footer-legal-links" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:0.8rem;">
+          <a routerLink="/privacy">隱私權政策（個資法第 8 條）</a>
+          <span>·</span>
+          <a routerLink="/terms">服務條款與退換貨規範</a>
+        </p>
+        <p class="footer-disclaimer" style="font-size:0.74rem;opacity:0.75;margin-top:6px;">
+          本網站療程與芳香資訊僅供身心舒緩保養參考，非屬醫療診斷或治療行為。
+        </p>
       </div>
     </div>
 

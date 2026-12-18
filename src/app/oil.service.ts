@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { environment } from '../environments/environment';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';   // 加入 BehaviorSubject
 
@@ -66,7 +67,7 @@ export interface OrderResponse {
 
 @Injectable({ providedIn: 'root' })
 export class OilService {
-  private baseUrl = 'http://localhost:8080/api';
+  private baseUrl = `${environment.apiBaseUrl}/api`;
   private shopUrl = `${this.baseUrl}/oil-shop`;
   private adminUrl = `${this.baseUrl}/admin/oils`;
 

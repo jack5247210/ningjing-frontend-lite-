@@ -30,6 +30,10 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ManageHolidayComponent } from './admin/appointment/manage-holiday/manage-holiday.component';
 import { OrderHistoryComponent } from './order-history/order-history.component';
+import { PrivacyComponent } from './privacy/privacy.component';
+import { TermsComponent } from './terms/terms.component';
+import { FaqComponent } from './faq/faq.component';
+import { authGuard, adminGuard } from './guards/auth.guard';
 
 
 
@@ -47,35 +51,38 @@ export const routes: Routes = [
   { path: 'oil/:id', component: OilComponent },
   { path: 'cart', component: OilCartComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'check-order', component: CheckOrderComponent },
+  { path: 'check-order', component: CheckOrderComponent, canActivate: [authGuard] },
   { path: 'login', component: LogInComponent },
-  { path: 'member', component: MemberComponent },
-  { path: 'order-history', component: OrderHistoryComponent },
-  { path: 'reservation', component: ReservationComponent },
+  { path: 'member', component: MemberComponent, canActivate: [authGuard] },
+  { path: 'order-history', component: OrderHistoryComponent, canActivate: [authGuard] },
+  { path: 'reservation', component: ReservationComponent, canActivate: [authGuard] },
   { path: 'list-article', component: ListArticleComponent },
   { path: 'article/:id', component: ReadArticleComponent },
   { path: 'login-success', component: LoginSuccessComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
-  { path: 'admin', component: AdminComponent }, // 確保管理員模式這行存在
-  // 管理後台（需加上守衛保護，稍後說明）
+  { path: 'privacy', component: PrivacyComponent },
+  { path: 'terms', component: TermsComponent },
+  { path: 'faq', component: FaqComponent },
+  // 管理後台（由 authGuard + adminGuard 保護）
   {
-  path: 'admin',
-  component: AdminComponent,
-  children: [
-    { path: 'products', component: ManageProductComponent },
-    { path: 'products/create', component: EditProductComponent },
-    { path: 'products/edit/:id', component: EditProductComponent },
-    { path: 'articles', component: ManageArticleComponent },
-    { path: 'articles/create', component: EditArticleComponent },
-    { path: 'articles/edit/:id', component: EditArticleComponent },
-    { path: 'oils', component: ManageOilComponent },
-    { path: 'oils/create', component: EditOilComponent },
-    { path: 'oils/edit/:id', component: EditOilComponent },
-    { path: 'oil-orders', component: ManageOilOrderComponent },
-    { path: 'appointments', component: AppointmentComponent },
-    { path: '', redirectTo: 'products', pathMatch: 'full' },
-    { path: 'holidays', component: ManageHolidayComponent }
+    path: 'admin',
+    component: AdminComponent,
+    canActivate: [authGuard, adminGuard],
+    children: [
+      { path: 'products', component: ManageProductComponent },
+      { path: 'products/create', component: EditProductComponent },
+      { path: 'products/edit/:id', component: EditProductComponent },
+      { path: 'articles', component: ManageArticleComponent },
+      { path: 'articles/create', component: EditArticleComponent },
+      { path: 'articles/edit/:id', component: EditArticleComponent },
+      { path: 'oils', component: ManageOilComponent },
+      { path: 'oils/create', component: EditOilComponent },
+      { path: 'oils/edit/:id', component: EditOilComponent },
+      { path: 'oil-orders', component: ManageOilOrderComponent },
+      { path: 'appointments', component: AppointmentComponent },
+      { path: 'holidays', component: ManageHolidayComponent },
+      { path: '', redirectTo: 'products', pathMatch: 'full' }
     ]
   },
 ];

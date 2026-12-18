@@ -118,7 +118,7 @@
           <p class="pickup-desc">
             期待在療癒空間與您相見<br>
             <span class="highlight">高雄市新興區五福一街2號2樓</span><br>
-            營業時段：週一至週六 10:00 - 19:00
+            營業時段：週一至週六 09:00 – 20:30（週四公休，取貨請先以 LINE 聯繫）
           </p>
         </div>
       </section>
@@ -134,12 +134,26 @@
         </div>
       </section>
 
+      <section class="checkout-card">
+        <h3 class="card-title">訂購須知與個資同意</h3>
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.88rem;line-height:1.7;cursor:pointer;">
+          <input type="checkbox" [(ngModel)]="orderConsent" style="margin-top:4px;flex-shrink:0;" />
+          <span>
+            我已閱讀並同意
+            <a routerLink="/privacy" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《隱私權政策》</a>
+            （收件資訊僅供訂單配送與聯繫，並加密保存）及
+            <a routerLink="/terms" target="_blank" style="text-decoration:underline;color:var(--color-primary);">《退換貨規範》</a>
+            （依消保法第 19 條享七日猶豫期，惟精油等消耗品一經拆封恕不退換）。
+          </span>
+        </label>
+      </section>
+
       <div *ngIf="error" class="error-message">
         {{ error }}
       </div>
 
       <div class="action-buttons">
-        <button class="btn-primary submit-btn" (click)="submitOrder()" [disabled]="loading">
+        <button class="btn-primary submit-btn" (click)="submitOrder()" [disabled]="loading || !orderConsent">
           {{ loading ? '訂單處理中...' : '確認結帳' }}
           <span class="arrow" *ngIf="!loading">→</span>
         </button>

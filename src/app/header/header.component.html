@@ -20,14 +20,18 @@
         <li><a routerLink="/consult" routerLinkActive="active">寧境小助手</a></li>
         <li><a routerLink="/introduction" routerLinkActive="active">空間導覽</a></li>
         <li><a routerLink="/about-joyce" routerLinkActive="active">關於芳療師</a></li>
+        <li><a routerLink="/faq" routerLinkActive="active">常見問題</a></li>
 
         <li *ngIf="isLoggedIn && !isAdmin"><a routerLink="/member" routerLinkActive="active">會員中心</a></li>
-        <li *ngIf="isLoggedIn && isAdmin"><a routerLink="/admin" routerLinkActive="active">寧靜後台</a></li>
+        <li *ngIf="isLoggedIn && isAdmin"><a routerLink="/admin" routerLinkActive="active">寧境後台</a></li>
       </ul>
     </nav>
 
     <!-- 右側操作區 -->
     <div class="nav-actions">
+      <!-- 手機版快速預約鈕 -->
+      <a routerLink="/reservation" class="mobile-quick-book">預約</a>
+
       <!-- 未登入 -->
       <a *ngIf="!isLoggedIn" routerLink="/login" class="nav-login-btn">
         <span>登入</span>
@@ -39,8 +43,11 @@
       <!-- 已登入 -->
       <div *ngIf="isLoggedIn" class="user-menu">
         <div class="user-controls">
-          <div class="user-avatar-wrap">
-            <span class="user-avatar-small">👤</span>
+          <div class="user-avatar-wrap" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6" />
+            </svg>
           </div>
           <span class="user-name">{{ userName }}</span>
           <button (click)="logout()" class="logout-btn" aria-label="登出">
@@ -65,7 +72,7 @@
   </div>
 
   <!-- 手機選單 -->
-  <div class="mobile-nav" [class.open]="mobileMenuOpen" aria-hidden="!mobileMenuOpen">
+  <div class="mobile-nav" [class.open]="mobileMenuOpen" [attr.aria-hidden]="!mobileMenuOpen">
     <nav>
       <ul>
         <li><a routerLink="/store" (click)="toggleMobileMenu()">療程介紹</a></li>
@@ -74,8 +81,9 @@
         <li><a routerLink="/consult" (click)="toggleMobileMenu()">寧境小助手</a></li>
         <li><a routerLink="/introduction" (click)="toggleMobileMenu()">空間導覽</a></li>
         <li><a routerLink="/about-joyce" (click)="toggleMobileMenu()">關於芳療師</a></li>
+        <li><a routerLink="/faq" (click)="toggleMobileMenu()">常見問題</a></li>
         <li *ngIf="isLoggedIn && !isAdmin"><a routerLink="/member" (click)="toggleMobileMenu()">會員中心</a></li>
-        <li *ngIf="isLoggedIn && isAdmin"><a routerLink="/admin" (click)="toggleMobileMenu()">寧靜後台</a></li>
+        <li *ngIf="isLoggedIn && isAdmin"><a routerLink="/admin" (click)="toggleMobileMenu()">寧境後台</a></li>
         <li class="mobile-auth-item">
           <a *ngIf="!isLoggedIn" routerLink="/login" (click)="toggleMobileMenu()" class="mobile-login-btn">登入會員</a>
           <button *ngIf="isLoggedIn" (click)="logout(); toggleMobileMenu()" class="mobile-logout-btn">登出</button>

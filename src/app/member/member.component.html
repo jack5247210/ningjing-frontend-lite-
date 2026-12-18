@@ -20,7 +20,7 @@
           </div>
           <div class="form-group">
             <label>新密碼</label>
-            <input class="form-input" type="password" [(ngModel)]="newPassword" placeholder="請設定至少 6 位的新密碼" />
+            <input class="form-input" type="password" [(ngModel)]="newPassword" placeholder="請設定至少 8 位含英數的新密碼" />
           </div>
           <div class="form-group">
             <label>確認新密碼</label>
@@ -45,15 +45,21 @@
               <img src="/assets/ningjingQrcode.png" alt="寧境芳療 LINE 官方帳號 QR Code" />
             </div>
             <div class="steps-box">
-              <h4 class="step-title">綁定三步驟：</h4>
+              <h4 class="step-title">安全綁定三步驟：</h4>
               <ol class="step-list">
-                <li>掃描左方 QR Code 或搜尋 &#64;ningjing 關注我們。</li>
-                <li>於對話框發送您註冊本站的 Email 信箱 ({{ userEmail }})。</li>
-                <li>系統完成綁定後，請點擊下方按鈕更新狀態。</li>
+                <li>掃描左方 QR Code 或搜尋 &#64;544djezl 加入寧境官方 LINE。</li>
+                <li>點擊下方「產生 6 碼驗證碼」，並於 5 分鐘內將該 6 位數字傳送至 LINE 對話框。</li>
+                <li>收到 LINE 綁定成功訊息後，點擊「重新檢查綁定狀態」。</li>
               </ol>
+              <div *ngIf="lineBindCode" style="margin-top:12px;padding:10px 14px;background:rgba(138,154,91,0.12);border-radius:8px;font-size:1.1rem;letter-spacing:0.2em;font-weight:600;color:#5D3A2E;">
+                綁定驗證碼：{{ lineBindCode }} <span style="font-size:0.8rem;font-weight:400;letter-spacing:0;">（5 分鐘內有效）</span>
+              </div>
             </div>
           </div>
-          <div class="action-row">
+          <div class="action-row" style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-primary" (click)="generateLineBindCode()" [disabled]="generatingLineCode">
+              {{ generatingLineCode ? '產生中...' : '產生 6 碼驗證碼' }}
+            </button>
             <button class="btn-outline text-btn" (click)="checkLineBinding()">重新檢查綁定狀態</button>
           </div>
         </div>

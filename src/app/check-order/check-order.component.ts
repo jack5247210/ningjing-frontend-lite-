@@ -26,6 +26,7 @@ export class CheckOrderComponent implements OnInit {
   phone = '';
   deliveryMethod: 'pickup' | 'delivery' = 'delivery';
   paymentMethod: string = 'cod';
+  orderConsent = false;
 
   // 縣市區域下拉選單
   cities: string[] = [
@@ -154,6 +155,11 @@ export class CheckOrderComponent implements OnInit {
 
   submitOrder(): void {
     this.error = '';
+
+    if (!this.orderConsent) {
+      this.error = '請先勾選同意訂購須知、個資告知與退換貨規範';
+      return;
+    }
 
     if (this.deliveryMethod === 'delivery') {
       if (!this.selectedCity || !this.selectedDistrict) {

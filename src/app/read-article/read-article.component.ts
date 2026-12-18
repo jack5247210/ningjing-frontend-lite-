@@ -5,7 +5,6 @@ import { CommentService, CommentRes, CommentReq } from '../comment.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ImageUrlPipe } from '../pipes/image-url.pipe';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { DialogService } from '../dialog.service';
 
 @Component({
@@ -20,15 +19,14 @@ export class ReadArticleComponent implements OnInit {
   comments: CommentRes[] = [];
   newComment: string = '';
   isLoggedIn: boolean = false;
-  safeContent: SafeHtml = '';
+  safeContent: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private articleService: ArticleService,
     private commentService: CommentService,
-    private dialogService: DialogService,
-    private sanitizer: DomSanitizer
+    private dialogService: DialogService
   ) {}
 
   ngOnInit() {
@@ -47,8 +45,8 @@ export class ReadArticleComponent implements OnInit {
     this.articleService.getArticleById(id).subscribe({
       next: (data) => {
         this.article = data;
-        // 安全轉換 HTML 內容
-        this.safeContent = this.sanitizer.bypassSecurityTrustHtml(data.content);
+        // 交由 Angular 內建 DomSanitizer 自動過濾潛在 XSS 腳本
+        this.safeContent = data.content || '';
       },
       error: (err) => console.error('讀取文章失敗', err)
     });

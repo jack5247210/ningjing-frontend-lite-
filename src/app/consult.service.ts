@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
 
 export interface ConsultReq {
   userId: number;
@@ -18,7 +19,7 @@ export interface ProductRes {
 
 @Injectable({ providedIn: 'root' })
 export class ConsultService {
-  private apiUrl = 'http://localhost:8080/api/consult';
+  private apiUrl = `${environment.apiBaseUrl}/api/consult`;
 
   constructor(private http: HttpClient) { }
 

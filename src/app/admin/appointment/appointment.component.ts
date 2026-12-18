@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 export interface Appointment {
   appointmentId: number;
@@ -31,7 +32,7 @@ export class AppointmentComponent implements OnInit {
   statusFilter = '';
   selectedDate: string = '';   // 新增日期篩選
 
-  private apiUrl = 'http://localhost:8080/api/appointments/admin';
+  private apiUrl = `${environment.apiBaseUrl}/api/appointments/admin`;
 
   constructor(private http: HttpClient) {}
 

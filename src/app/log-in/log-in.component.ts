@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { DialogService } from '../dialog.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-log-in',
@@ -13,6 +14,7 @@ import { DialogService } from '../dialog.service';
 export class LogInComponent {
   email: string = '';
   password: string = '';
+  googleLoginUrl = `${environment.apiBaseUrl}/oauth2/authorization/google`;
 
   constructor(
     private router: Router,

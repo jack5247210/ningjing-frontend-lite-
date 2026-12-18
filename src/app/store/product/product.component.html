@@ -6,7 +6,7 @@
 
     <div class="detail-grid card">
       <div class="product-image">
-        <img [src]="product.productImg | imageUrl" [alt]="product.title" />
+        <img [src]="product.productImg | imageUrl" [alt]="product.title" loading="lazy" />
       </div>
 
       <div class="product-info">
@@ -17,9 +17,33 @@
 
         <div class="description prose" [innerHTML]="product.description"></div>
 
+        <!-- 結構化療程資訊：適合對象、使用成分、注意事項 -->
+        <div style="display:grid;gap:14px;margin:24px 0;">
+          <div style="padding:16px 18px;background:var(--color-base);border:1px solid var(--color-border);border-radius:12px;">
+            <strong style="display:block;color:var(--color-primary);font-family:var(--font-serif);margin-bottom:6px;">適合對象</strong>
+            <p style="font-size:0.88rem;line-height:1.75;margin:0;color:var(--color-text);">
+              {{ product.suitableFor || '長期處於高壓步調、肩頸或身心緊繃、渴望在獨立靜謐空間中深度放鬆與找回平靜的您。' }}
+            </p>
+          </div>
+
+          <div style="padding:16px 18px;background:var(--color-base);border:1px solid var(--color-border);border-radius:12px;">
+            <strong style="display:block;color:var(--color-primary);font-family:var(--font-serif);margin-bottom:6px;">使用精油與植物油成分</strong>
+            <p style="font-size:0.88rem;line-height:1.75;margin:0;color:var(--color-text);">
+              {{ product.ingredients || '嚴選肯園芳香樂府系列與小農冷壓植物基底油，療程前由芳療師一對一依您當日身心狀態與氣味偏好現場客製調配。' }}
+            </p>
+          </div>
+
+          <div style="padding:16px 18px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.28);border-radius:12px;">
+            <strong style="display:block;color:var(--color-primary);font-family:var(--font-serif);margin-bottom:6px;">注意事項與禁忌</strong>
+            <p style="font-size:0.86rem;line-height:1.75;margin:0;color:var(--color-text);">
+              {{ product.precautions || '若正值懷孕（特別是孕早期）、剛接受手術、有開放性傷口、發燒、急性皮膚不適或對特定植物過敏，請於預約備註事先告知芳療師。本療程屬身心舒壓保養，非醫療行為，預約前 24 小時以前可免費取消或改期。' }}
+            </p>
+          </div>
+        </div>
+
         <div class="purchase-action">
           <div class="price-box">
-            <span class="price-label">療程費用</span>
+            <span class="price-label">療程費用（含前置選香與課後花草茶）</span>
             <span class="price-amount">NT$ {{ product.price }}</span>
           </div>
           <button class="btn-primary" (click)="goToReservation()">預約此療程</button>

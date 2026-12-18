@@ -270,21 +270,55 @@
     flex-direction: column;
   }
   .main-content {
-    padding: 20px;
+    padding: 16px;
   }
   .content-card {
-    padding: 24px;
+    padding: 20px 14px;
+  }
+  .calendar-nav {
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .calendar-grid {
     gap: 4px;
   }
   .calendar-cell {
-    min-height: 60px;
-    padding: 8px 2px;
+    min-height: 58px;
+    padding: 6px 2px;
+
+    .day-number {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .slots-info {
+      font-size: 0.68rem;
+      letter-spacing: 0;
+
+      span {
+        padding: 2px 3px;
+        white-space: nowrap;
+      }
+    }
   }
   .booking-action {
     flex-direction: column;
     gap: 16px;
     text-align: center;
+
+    .btn-primary {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .calendar-cell {
+    min-height: 52px;
+
+    .slots-info {
+      font-size: 0.62rem;
+    }
   }
 }

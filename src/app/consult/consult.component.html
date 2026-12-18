@@ -1,11 +1,16 @@
 <div class="consult-wrapper">
-  <!-- 页面标题 -->
+  <!-- 頁面標題 -->
   <div class="page-header">
-    <h1 class="page-title">🌸 健康生活小幫手</h1>
-    <p class="page-subtitle">點選您困擾的問題，我會為您提供生活建議與 SPA 推薦</p>
+    <h1 class="page-title">寧境芳香生活小幫手</h1>
+    <p class="page-subtitle">點選您目前的日常疲憊狀態，為您提供溫和的居家放鬆靈感與芳療課程推薦</p>
   </div>
 
-  <!-- 上方标签卡片 -->
+  <!-- 非醫療聲明提示 -->
+  <div class="alert alert-info" style="max-width:860px;margin:0 auto 24px;font-size:0.86rem;line-height:1.7;">
+    <strong>溫馨提醒：</strong>本頁內容僅供日常芳香保養與身心舒緩靈感參考，<strong>非屬醫療診斷、治療或處方建議</strong>。若您有持續疼痛、麻木、急性不適或特定疾病疑慮，請務必優先諮詢合格醫師。
+  </div>
+
+  <!-- 上方標籤卡片 -->
   <div class="card card--tags">
     <div class="tags-grid">
       <button
@@ -20,9 +25,9 @@
   <!-- 下方回答卡片 -->
   <div class="card card--answer" *ngIf="selectedTip">
     <div class="answer-header">
-      <span class="answer-avatar">🤖</span>
-      <span class="answer-title">寧境 小幫手</span>
-      <button class="close-btn" (click)="selectedTip = null; displayedAnswer = ''">✕</button>
+      <span class="answer-avatar">✦</span>
+      <span class="answer-title">寧境 芳香靈感小幫手</span>
+      <button class="close-btn" (click)="selectedTip = null; displayedAnswer = ''" aria-label="關閉">✕</button>
     </div>
 
     <div class="answer-content">
@@ -31,7 +36,7 @@
     </div>
 
     <div class="answer-footer">
-      * 此建議僅供參考，實際療程請諮詢專業芳療師
+      * 本建議僅供日常放鬆保養參考，非醫療行為；實際課程與用油請於現場由芳療師為您評估調整。
     </div>
   </div>
 </div>
